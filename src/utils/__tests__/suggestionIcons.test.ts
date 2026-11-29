@@ -1,4 +1,4 @@
-import { App, CachedMetadata, getIcon, MetadataCache, setIcon, TFile } from 'obsidian';
+import { App, getIcon, MetadataCache, setIcon, TFile } from 'obsidian';
 import { mock, MockProxy } from 'jest-mock-extended';
 import { PropertyIconSettings, SuggestionIcons } from 'src/utils';
 import * as Utils from 'src/utils/utils';
@@ -29,7 +29,7 @@ describe('SuggestionIcons', () => {
     it('should read the icon property when the setting is on', () => {
       mockMetadataCache.getFileCache.mockReturnValue({
         frontmatter: { Icon: 'book-open' },
-      } as unknown as CachedMetadata);
+      });
 
       expect(SuggestionIcons.getIconForFile(mockApp, settings, file)).toEqual({
         icon: 'book-open',
@@ -40,7 +40,7 @@ describe('SuggestionIcons', () => {
       settings.propertyIcon.isEnabled = false;
       mockMetadataCache.getFileCache.mockReturnValue({
         frontmatter: { icon: 'book-open' },
-      } as unknown as CachedMetadata);
+      });
 
       expect(SuggestionIcons.getIconForFile(mockApp, settings, file)).toBeNull();
       expect(mockMetadataCache.getFileCache).not.toHaveBeenCalled();
@@ -77,7 +77,7 @@ describe('SuggestionIcons', () => {
       SuggestionIcons.addResolver(() => ({ icon: '' }));
       mockMetadataCache.getFileCache.mockReturnValue({
         frontmatter: { icon: '📚' },
-      } as unknown as CachedMetadata);
+      });
 
       expect(SuggestionIcons.getIconForFile(mockApp, settings, file)).toEqual({
         icon: '📚',
