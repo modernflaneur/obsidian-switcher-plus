@@ -18,6 +18,7 @@ import {
 } from 'obsidian';
 import type { PaneType, SplitDirection, SuggestModal } from 'obsidian';
 import { AllCanvasNodeData } from 'obsidian/canvas';
+import type { SwitcherPlusAction, SwitcherPlusActionContext } from 'src/api/actions';
 
 export type SessionOpts = {
   mode?: Mode;
@@ -196,6 +197,15 @@ export interface ModeDispatcher {
   setSessionOpenMode(chooser: Chooser<AnySuggestion>, SessionOpts: SessionOpts): void;
 
   /**
+   * Fork: adds the rows of actions registered through the public API before and
+   * after suggestions, for the current input.
+   *
+   * @param {AnySuggestion[]} suggestions
+   * @returns {AnySuggestion[]} a new list, or suggestions itself when no row is added
+   */
+  insertActionSuggestions(suggestions: AnySuggestion[]): AnySuggestion[];
+
+  /**
    * Determines whether the mode requested by sessionOpts is the one currently
    * being displayed. For sourced modes, the requested command variant (active editor vs
    * selected suggestion) must also match.
@@ -283,6 +293,7 @@ export enum SuggestionType {
   RelatedItemsList = 'relatedItemsList',
   VaultList = 'vaultList',
   PropertyList = 'propertyList',
+  Action = 'action',
   File = 'file',
   Alias = 'alias',
   Unresolved = 'unresolved',
@@ -390,6 +401,17 @@ export interface PropertyListSuggestion extends Suggestion<TFile> {
   alias?: string;
 }
 
+/**
+ * Fork: a row added by another plugin through the public action API.
+ */
+export interface ActionSuggestion extends Omit<Suggestion<SwitcherPlusAction>, 'file'> {
+  type: SuggestionType.Action;
+  /** The row's text, from the action's getLabel. */
+  label: string;
+  /** The input the row was made for, handed to the action's onChoose. */
+  context: SwitcherPlusActionContext;
+}
+
 export type AnyExSuggestionPayload = WorkspaceLeaf | SymbolInfo | WorkspaceInfo;
 
 export type AnyExSuggestion =
@@ -401,7 +423,8 @@ export type AnyExSuggestion =
   | CommandSuggestion
   | VaultSuggestion
   | RelatedItemsSuggestion
-  | PropertyListSuggestion;
+  | PropertyListSuggestion
+  | ActionSuggestion;
 
 export type AnySystemSuggestion = FileSuggestion | AliasSuggestion | UnresolvedSuggestion;
 

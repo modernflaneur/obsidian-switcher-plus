@@ -112,7 +112,7 @@ export class SwitcherPlusModal {
         const query = exMode.inputTextForStandardMode(input);
         const results = super.getSuggestions(query);
         exMode.addPropertiesToStandardSuggestions(results, plugin.options);
-        return results;
+        return exMode.insertActionSuggestions(results);
       }
 
       onChooseSuggestion(item: AnySuggestion, evt: MouseEvent | KeyboardEvent) {

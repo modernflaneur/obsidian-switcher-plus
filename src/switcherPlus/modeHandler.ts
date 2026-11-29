@@ -9,7 +9,14 @@ import {
   EditorHandler,
   BookmarksHandler,
   StandardExHandler,
+  PropertyListHandler,
 } from 'src/Handlers';
+import {
+  ActionRegistry,
+  ActionRow,
+  SwitcherPlusActionContext,
+  SwitcherPlusModeName,
+} from 'src/api/actions';
 import {
   isSymbolSuggestion,
   isExSuggestion,
@@ -34,6 +41,7 @@ import {
   KeymapConfig,
   SessionOpts,
   ModeDispatcher,
+  ActionSuggestion,
 } from 'src/types';
 import {
   WorkspaceLeaf,
@@ -411,7 +419,9 @@ export class ModeHandler implements ModeDispatcher {
     const { mode } = inputInfo;
     const suggestions = this.handlerRegistry.getHandler(mode).getSuggestions(inputInfo);
 
-    const setSuggestions = (suggs: AnySuggestion[]) => {
+    const setSuggestions = (results: AnySuggestion[]) => {
+      const suggs = this.insertActionSuggestions(results, inputInfo);
+
       if (suggs?.length) {
         chooser.setSuggestions(suggs);
         ModeHandler.setActiveSuggestion(mode, chooser);
@@ -440,6 +450,98 @@ export class ModeHandler implements ModeDispatcher {
         },
       );
     }
+  }
+
+  /**
+   * Fork: adds the rows of actions registered through the public API.
+   * @param  {AnySuggestion[]} suggestions the results for the current input
+   * @param  {InputInfo} inputInfo defaults to the current input
+   * @returns AnySuggestion[] a new list, or suggestions itself when no row is added
+   */
+  insertActionSuggestions(
+    suggestions: AnySuggestion[],
+    inputInfo: InputInfo = this.inputInfo,
+  ): AnySuggestion[] {
+    if (!ActionRegistry.size) {
+      return suggestions;
+    }
+
+    const ctx = this.buildActionContext(suggestions ?? [], inputInfo);
+    const rows = ActionRegistry.getRows(ctx);
+
+    if (!rows.length) {
+      return suggestions;
+    }
+
+    const toSugg = ({ action, label }: ActionRow): ActionSuggestion => ({
+      type: SuggestionType.Action,
+      item: action,
+      label,
+      context: ctx,
+      match: null,
+    });
+
+    return [
+      ...rows.filter((r) => r.position === 'start').map(toSugg),
+      ...(suggestions ?? []),
+      ...rows.filter((r) => r.position === 'end').map(toSugg),
+    ];
+  }
+
+  /**
+   * Fork: describes the current input to registered actions.
+   */
+  buildActionContext(
+    suggestions: AnySuggestion[],
+    inputInfo: InputInfo,
+  ): SwitcherPlusActionContext {
+    const { mode } = inputInfo;
+    let query: string;
+    let propertyFilter: SwitcherPlusActionContext['propertyFilter'];
+
+    if (mode === Mode.Standard) {
+      query = inputInfo.cleanInput;
+    } else {
+      query = inputInfo.parsedCommand(mode)?.parsedInput ?? '';
+
+      if (mode === Mode.PropertyList) {
+        const { searchText, property, value, isValueComplete } =
+          PropertyListHandler.parseFilter(
+            query,
+            this.settings.propertyFilter.defaultProperty,
+          );
+
+        query = searchText;
+        propertyFilter = { property, value, isValueComplete };
+      }
+    }
+
+    query = (query ?? '').trim();
+    const lowerQuery = query.toLowerCase();
+    const hasExactMatch =
+      !!lowerQuery.length &&
+      suggestions.some((sugg) => {
+        const alias = (sugg as { alias?: string }).alias;
+        const basename = getDestinationFileForSuggestion(sugg)?.basename;
+
+        return (
+          basename?.toLowerCase() === lowerQuery || alias?.toLowerCase() === lowerQuery
+        );
+      });
+
+    const ctx: SwitcherPlusActionContext = {
+      mode: Mode[mode] as SwitcherPlusModeName,
+      inputText: inputInfo.inputText,
+      query,
+      resultCount: suggestions.length,
+      hasExactMatch,
+    };
+
+    if (propertyFilter) {
+      ctx.propertyFilter = propertyFilter;
+    }
+
+    return ctx;
   }
 
   private static setActiveSuggestion(mode: Mode, chooser: Chooser<AnySuggestion>): void {

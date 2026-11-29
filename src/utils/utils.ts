@@ -24,6 +24,7 @@ import {
   EditorSuggestion,
   FileSuggestion,
   AliasSuggestion,
+  ActionSuggestion,
   UnresolvedSuggestion,
   AnySystemSuggestion,
   HeadingSuggestion,
@@ -89,6 +90,10 @@ export function isUnresolvedSuggestion(obj: unknown): obj is UnresolvedSuggestio
 
 export function isBookmarksSuggestion(obj: unknown): obj is BookmarksSuggestion {
   return isOfType<BookmarksSuggestion>(obj, 'type', SuggestionType.Bookmark);
+}
+
+export function isActionSuggestion(obj: unknown): obj is ActionSuggestion {
+  return isOfType<ActionSuggestion>(obj, 'type', SuggestionType.Action);
 }
 
 export function isSystemSuggestion(obj: unknown): obj is AnySystemSuggestion {

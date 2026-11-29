@@ -1,10 +1,17 @@
 import { Handler } from './handler';
 import { MetadataCache, WorkspaceLeaf } from 'obsidian';
 import { InputInfo, ParsedCommand, WorkspaceEnvList } from 'src/switcherPlus';
-import { isAliasSuggestion, isFileSuggestion } from 'src/utils';
+import {
+  isActionSuggestion,
+  isAliasSuggestion,
+  isFileSuggestion,
+  SuggestionIcons,
+} from 'src/utils';
+import { ActionRegistry } from 'src/api/actions';
 import { StringSearcher } from 'src/search';
 import { SwitcherPlusSettings } from 'src/settings';
 import {
+  ActionSuggestion,
   FileSuggestion,
   AliasSuggestion,
   AnySuggestion,
@@ -15,7 +22,8 @@ import {
   SessionOpts,
 } from 'src/types';
 
-export type SupportedSystemSuggestions = FileSuggestion | AliasSuggestion;
+export type SupportedSystemSuggestions =
+  FileSuggestion | AliasSuggestion | ActionSuggestion;
 
 export class StandardExHandler extends Handler<SupportedSystemSuggestions> {
   getCommandString(_sessionOpts?: SessionOpts): string {
@@ -42,6 +50,8 @@ export class StandardExHandler extends Handler<SupportedSystemSuggestions> {
       handled = this.renderFileSuggestion(sugg, parentEl);
     } else if (isAliasSuggestion(sugg)) {
       handled = this.renderAliasSuggestion(sugg, parentEl);
+    } else if (isActionSuggestion(sugg)) {
+      handled = this.renderActionSuggestion(sugg, parentEl);
     }
 
     if (sugg?.downranked) {
@@ -56,7 +66,10 @@ export class StandardExHandler extends Handler<SupportedSystemSuggestions> {
     evt: MouseEvent | KeyboardEvent,
   ): boolean {
     let handled = false;
-    if (sugg) {
+    if (isActionSuggestion(sugg)) {
+      ActionRegistry.run(sugg.item, sugg.context, evt);
+      handled = true;
+    } else if (sugg) {
       const { file } = sugg;
 
       this.navigateToLeafOrOpenFile(
@@ -92,6 +105,21 @@ export class StandardExHandler extends Handler<SupportedSystemSuggestions> {
     return handled;
   }
 
+  /**
+   * Fork: renders a row added through the public action API: its icon and label.
+   */
+  renderActionSuggestion(sugg: ActionSuggestion, parentEl: HTMLElement): boolean {
+    this.addClassesToSuggestionContainer(parentEl, ['qsp-suggestion-action']);
+    this.renderContent(parentEl, sugg.label, null);
+
+    const { icon } = sugg.item;
+    if (icon) {
+      SuggestionIcons.renderIcon(parentEl, { icon });
+    }
+
+    return true;
+  }
+
   renderAliasSuggestion(sugg: AliasSuggestion, parentEl: HTMLElement): boolean {
     let handled = false;
     if (sugg) {
@@ -120,11 +148,11 @@ export class StandardExHandler extends Handler<SupportedSystemSuggestions> {
    * additional properties to enable custom functionality.
    *
    * @param {WorkspaceEnvList} workspaceEnvList
-   * @param {SupportedSystemSuggestions} sugg
+   * @param {FileSuggestion | AliasSuggestion} sugg
    */
   addPropertiesToStandardSuggestions(
     workspaceEnvList: WorkspaceEnvList,
-    sugg: SupportedSystemSuggestions,
+    sugg: FileSuggestion | AliasSuggestion,
   ): void {
     const { match } = sugg;
     let matchType = MatchType.None;

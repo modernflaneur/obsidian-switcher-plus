@@ -15,6 +15,7 @@ import {
   getConfiguredTriggers,
   notifyWarn,
 } from 'src/utils';
+import { createSwitcherPlusApi, SwitcherPlusApi } from 'src/api';
 
 export default class SwitcherPlusPlugin extends Plugin {
   public options: SwitcherPlusSettings;
@@ -22,6 +23,10 @@ export default class SwitcherPlusPlugin extends Plugin {
    * The modal instance, if any, so subsequent open triggers can reuse it
    */
   activeModal: SwitcherPlus;
+  /**
+   * Fork: the public API for other plugins, see SwitcherPlusApi in src/api.
+   */
+  readonly api: SwitcherPlusApi = createSwitcherPlusApi(this);
   private _commandDefinitions: CommandDefinition[];
 
   get commandDefinitions(): CommandDefinition[] {

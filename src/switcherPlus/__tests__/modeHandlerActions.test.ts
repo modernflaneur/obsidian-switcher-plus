@@ -1,0 +1,182 @@
+import { mock } from 'jest-mock-extended';
+import { App, Chooser, TFile } from 'obsidian';
+import { ActionRegistry } from 'src/api';
+import { HeadingsHandler } from 'src/Handlers';
+import { SwitcherPlusSettings } from 'src/settings';
+import {
+  HandlerRegistry,
+  InputInfo,
+  ModeHandler,
+  SwitcherPlusKeymap,
+} from 'src/switcherPlus';
+import {
+  ActionSuggestion,
+  AnySuggestion,
+  Mode,
+  SuggestionType,
+  SwitcherPlus,
+} from 'src/types';
+import { makeAliasSuggestion, makeFileSuggestion } from '@fixtures';
+
+function makeFile(basename: string): TFile {
+  const file = new TFile();
+  file.basename = basename;
+  return file;
+}
+
+describe('ModeHandler action rows', () => {
+  let settings: SwitcherPlusSettings;
+  let sut: ModeHandler;
+
+  const inputFor = (text: string, mode = Mode.Standard, parsedInput?: string) => {
+    const info = new InputInfo(text, mode);
+    if (parsedInput !== undefined) {
+      info.parsedCommand(mode).parsedInput = parsedInput;
+    }
+    return info;
+  };
+
+  beforeEach(() => {
+    HandlerRegistry.reset();
+    settings = new SwitcherPlusSettings(null);
+    sut = new ModeHandler(mock<App>(), settings, mock<SwitcherPlusKeymap>());
+  });
+
+  afterEach(() => {
+    ActionRegistry.clear();
+  });
+
+  afterAll(() => {
+    HandlerRegistry.reset();
+  });
+
+  describe('insertActionSuggestions', () => {
+    it('should return the same list when no action is registered', () => {
+      const results: AnySuggestion[] = [];
+      expect(sut.insertActionSuggestions(results)).toBe(results);
+    });
+
+    it('should return the same list when no action wants a row', () => {
+      ActionRegistry.register({ id: 'a', getLabel: () => null, onChoose: jest.fn() });
+      const results: AnySuggestion[] = [];
+
+      expect(sut.insertActionSuggestions(results, inputFor('x'))).toBe(results);
+    });
+
+    it('should put rows before and after the results', () => {
+      const onChoose = jest.fn();
+      ActionRegistry.register({
+        id: 'first',
+        getLabel: () => 'First',
+        position: 'start',
+        onChoose,
+      });
+      ActionRegistry.register({
+        id: 'last',
+        getLabel: (c) => `New ${c.query}`,
+        onChoose,
+      });
+      const file = makeFileSuggestion(makeFile('Dune'));
+
+      const result = sut.insertActionSuggestions([file], inputFor(' Ada '));
+
+      expect(result).toHaveLength(3);
+      expect(result[1]).toBe(file);
+      const [first, , last] = result as ActionSuggestion[];
+      expect(first).toMatchObject({ type: SuggestionType.Action, label: 'First' });
+      expect(last).toMatchObject({ type: SuggestionType.Action, label: 'New Ada' });
+      expect(last.item.id).toBe('last');
+      expect(last.context).toEqual({
+        mode: 'Standard',
+        inputText: ' Ada ',
+        query: 'Ada',
+        resultCount: 1,
+        hasExactMatch: false,
+      });
+    });
+
+    it('should cope with a missing result list', () => {
+      ActionRegistry.register({ id: 'a', getLabel: () => 'A', onChoose: jest.fn() });
+
+      expect(sut.insertActionSuggestions(null, inputFor(''))).toHaveLength(1);
+    });
+
+    it('should use the current input by default', () => {
+      ActionRegistry.register({ id: 'a', getLabel: () => 'A', onChoose: jest.fn() });
+
+      const [row] = sut.insertActionSuggestions([]) as ActionSuggestion[];
+
+      expect(row.context.mode).toBe('Standard');
+      expect(row.context.query).toBe('');
+    });
+  });
+
+  describe('buildActionContext', () => {
+    it('should hand over the property filter in property filter mode', () => {
+      const info = inputFor('=book Dune', Mode.PropertyList, 'book Dune');
+
+      const ctx = sut.buildActionContext([], info);
+
+      expect(ctx).toEqual({
+        mode: 'PropertyList',
+        inputText: '=book Dune',
+        query: 'Dune',
+        propertyFilter: { property: 'type', value: 'book', isValueComplete: true },
+        resultCount: 0,
+        hasExactMatch: false,
+      });
+    });
+
+    it('should use the text after the trigger in other modes', () => {
+      expect(
+        sut.buildActionContext([], inputFor('#intro', Mode.HeadingsList, 'intro')).query,
+      ).toBe('intro');
+      expect(sut.buildActionContext([], inputFor('#', Mode.HeadingsList)).query).toBe('');
+    });
+
+    it('should notice a result whose name or alias equals the query', () => {
+      const byName = makeFileSuggestion(makeFile('Dune'));
+      const byAlias = makeAliasSuggestion(makeFile('Frank Herbert'), 'herbert');
+      const other = makeFileSuggestion(makeFile('Dune Messiah'));
+
+      expect(
+        sut.buildActionContext([other, byName], inputFor('dune')).hasExactMatch,
+      ).toBe(true);
+      expect(sut.buildActionContext([byAlias], inputFor('Herbert')).hasExactMatch).toBe(
+        true,
+      );
+      expect(sut.buildActionContext([other], inputFor('dune')).hasExactMatch).toBe(false);
+      expect(sut.buildActionContext([byName], inputFor('')).hasExactMatch).toBe(false);
+      expect(
+        sut.buildActionContext(
+          [{ type: SuggestionType.CommandList } as AnySuggestion],
+          inputFor('dune'),
+        ).hasExactMatch,
+      ).toBe(false);
+    });
+  });
+
+  it('should add action rows to the results of custom modes', () => {
+    ActionRegistry.register({
+      id: 'a',
+      modes: ['HeadingsList'],
+      getLabel: () => 'A',
+      onChoose: jest.fn(),
+    });
+    const getSuggestionsSpy = jest
+      .spyOn(HeadingsHandler.prototype, 'getSuggestions')
+      .mockReturnValue([]);
+    const chooser = mock<Chooser<AnySuggestion>>();
+
+    sut.getSuggestions(
+      inputFor('#x', Mode.HeadingsList, 'x'),
+      chooser,
+      mock<SwitcherPlus>(),
+    );
+
+    const rows = chooser.setSuggestions.mock.calls.at(-1)[0];
+    expect(rows).toHaveLength(1);
+    expect(rows[0].type).toBe(SuggestionType.Action);
+    getSuggestionsSpy.mockRestore();
+  });
+});

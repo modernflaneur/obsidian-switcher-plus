@@ -1,4 +1,11 @@
-import { BookmarksItemInfo, MatchType, SuggestionType } from 'src/types';
+import {
+  ActionSuggestion,
+  BookmarksItemInfo,
+  MatchType,
+  SuggestionType,
+} from 'src/types';
+import { ActionRegistry } from 'src/api';
+import { SuggestionIcons } from 'src/utils';
 import { InputInfo } from 'src/switcherPlus';
 import { SwitcherPlusSettings } from 'src/settings';
 import { StringSearcher } from 'src/search';
@@ -220,6 +227,61 @@ describe('standardExHandler', () => {
 
       expect(results).toHaveLength(0);
       expect(mockSearcher.searchWithFallback).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('action rows', () => {
+    const makeActionSugg = (icon?: string): ActionSuggestion => ({
+      type: SuggestionType.Action,
+      item: { id: 'test:new', icon, getLabel: () => 'New', onChoose: jest.fn() },
+      label: 'New “Ada” as…',
+      context: {
+        mode: 'Standard',
+        inputText: 'Ada',
+        query: 'Ada',
+        resultCount: 0,
+        hasExactMatch: false,
+      },
+      match: null,
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('should render the label, with the icon when there is one', () => {
+      const renderContentSpy = jest.spyOn(sut, 'renderContent').mockReturnValue(null);
+      const renderIconSpy = jest
+        .spyOn(SuggestionIcons, 'renderIcon')
+        .mockReturnValue(null);
+      const parentEl = mock<HTMLElement>();
+      const sugg = makeActionSugg('file-plus');
+
+      expect(sut.renderSuggestion(sugg, parentEl)).toBe(true);
+
+      expect(parentEl.addClasses).toHaveBeenCalledWith([
+        'mod-complex',
+        'qsp-suggestion-action',
+      ]);
+      expect(renderContentSpy.mock.calls[0][1]).toBe('New “Ada” as…');
+      expect(renderIconSpy.mock.calls[0][1]).toEqual({ icon: 'file-plus' });
+
+      renderIconSpy.mockClear();
+      sut.renderSuggestion(makeActionSugg(), mock<HTMLElement>());
+      expect(renderIconSpy).not.toHaveBeenCalled();
+    });
+
+    it('should run the action when chosen', () => {
+      const runSpy = jest.spyOn(ActionRegistry, 'run').mockReturnValue();
+      const sugg = makeActionSugg();
+      const evt = mock<KeyboardEvent>();
+
+      expect(sut.onChooseSuggestion(sugg, evt)).toBe(true);
+
+      const [action, ctx, passedEvt] = runSpy.mock.calls[0];
+      expect(action).toBe(sugg.item);
+      expect(ctx).toBe(sugg.context);
+      expect(passedEvt).toBe(evt);
     });
   });
 });

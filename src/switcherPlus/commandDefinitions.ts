@@ -149,7 +149,13 @@ export function getCommandDefinitions(config: SwitcherPlusSettings): CommandDefi
       mode: Mode.Standard,
       iconId: 'lucide-file-search',
       handlerClass: StandardExHandler,
-      ownSuggestionTypes: [SuggestionType.Alias, SuggestionType.File],
+      // Fork: rows added through the public action API are drawn and run by the
+      // Standard handler, in whatever mode they appear.
+      ownSuggestionTypes: [
+        SuggestionType.Alias,
+        SuggestionType.File,
+        SuggestionType.Action,
+      ],
       parserCommand: {
         type: 'none',
         getCommandStr: () => '',
