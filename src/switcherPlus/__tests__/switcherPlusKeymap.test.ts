@@ -34,6 +34,7 @@ import {
   ViewState,
 } from 'obsidian';
 import * as Utils from 'src/utils/utils';
+import { ArchiveFilter } from 'src/utils';
 import {
   AnySuggestion,
   KeymapConfig,
@@ -1205,6 +1206,62 @@ describe('SwitcherPlusKeymap', () => {
       expect(hasPropertyInstruction()).toBe(true);
 
       createSpy.mockRestore();
+    });
+  });
+
+  describe('archive toggle', () => {
+    afterEach(() => {
+      ArchiveFilter.resetSession();
+    });
+
+    it('should not bind Mod+Shift+A while no archive is set', () => {
+      const scope = mock<Scope>({ keys: [] });
+      const sut = new SwitcherPlusKeymap(
+        mockApp,
+        scope,
+        mockChooser,
+        mockModal,
+        mockConfig,
+      );
+
+      sut.registerArchiveToggleBinding(
+        scope,
+        mock<SwitcherPlusSettings>({
+          archive: { folders: [], propertyValue: '', includeArchived: false },
+        }),
+      );
+
+      expect(scope.register).not.toHaveBeenCalledWith(
+        ['Mod', 'Shift'],
+        'a',
+        expect.any(Function),
+      );
+    });
+
+    it('should switch archived notes on for the session and search again', () => {
+      const scope = mock<Scope>({ keys: [] });
+      const inputEl = mock<HTMLInputElement>();
+      const modal = mock<SwitcherPlus>({ modalEl: mockModalEl, inputEl });
+      const sut = new SwitcherPlusKeymap(mockApp, scope, mockChooser, modal, mockConfig);
+
+      sut.registerArchiveToggleBinding(
+        scope,
+        mock<SwitcherPlusSettings>({
+          archive: { folders: ['x/Archive'], propertyValue: '', includeArchived: false },
+        }),
+      );
+
+      const call = scope.register.mock.calls.find(
+        ([mods, key]) => key === 'a' && (mods as string[]).includes('Shift'),
+      );
+      const handler = call[2] as () => boolean;
+
+      expect(handler()).toBe(false);
+      expect(ArchiveFilter.sessionIncludeArchived).toBe(true);
+      expect(inputEl.dispatchEvent).toHaveBeenCalled();
+
+      handler();
+      expect(ArchiveFilter.sessionIncludeArchived).toBe(false);
     });
   });
 

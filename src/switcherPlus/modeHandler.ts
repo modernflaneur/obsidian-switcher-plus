@@ -30,6 +30,7 @@ import {
   getDestinationFileForSuggestion,
   logError,
   notifyError,
+  ArchiveFilter,
 } from 'src/utils';
 import {
   Mode,
@@ -120,6 +121,7 @@ export class ModeHandler implements ModeDispatcher {
   onOpen(): void {
     const { app, exKeymap, handlerRegistry, settings } = this;
     exKeymap.isOpen = true;
+    ArchiveFilter.resetSession();
 
     if (settings.quickFilters?.shouldResetActiveFacets) {
       Object.values(settings.quickFilters.facetList).forEach((f) => (f.isActive = false));
@@ -450,6 +452,25 @@ export class ModeHandler implements ModeDispatcher {
         },
       );
     }
+  }
+
+  /**
+   * Fork: leaves out suggestions for archived notes, unless archived notes are
+   * included by the setting or the in-switcher switch.
+   * @param  {AnySuggestion[]} suggestions
+   * @returns AnySuggestion[] a new list, or suggestions itself when nothing is hidden
+   */
+  filterArchivedSuggestions(suggestions: AnySuggestion[]): AnySuggestion[] {
+    const { app, settings } = this;
+
+    if (!suggestions?.length || !ArchiveFilter.isHiding(settings)) {
+      return suggestions;
+    }
+
+    return suggestions.filter(
+      (sugg) =>
+        !ArchiveFilter.isArchived(app, settings, getDestinationFileForSuggestion(sugg)),
+    );
   }
 
   /**

@@ -206,6 +206,14 @@ export interface ModeDispatcher {
   insertActionSuggestions(suggestions: AnySuggestion[]): AnySuggestion[];
 
   /**
+   * Fork: leaves out suggestions for archived notes, unless they are included.
+   *
+   * @param {AnySuggestion[]} suggestions
+   * @returns {AnySuggestion[]}
+   */
+  filterArchivedSuggestions(suggestions: AnySuggestion[]): AnySuggestion[];
+
+  /**
    * Determines whether the mode requested by sessionOpts is the one currently
    * being displayed. For sourced modes, the requested command variant (active editor vs
    * selected suggestion) must also match.
@@ -689,6 +697,15 @@ export type PreviewPaneConfig = {
   isEnabled: boolean;
 };
 
+export type ArchiveConfig = {
+  /** Folders whose notes count as archived, e.g. `x/Archive`. Empty means none. */
+  folders: string[];
+  /** `property: value` that marks a note as archived, e.g. `status: archived`. */
+  propertyValue: string;
+  /** When true, archived notes are shown anyway. */
+  includeArchived: boolean;
+};
+
 export interface SettingsData {
   version: string;
   onOpenPreferNewTab: boolean;
@@ -720,6 +737,10 @@ export interface SettingsData {
    * Fork: configuration for the preview pane beside the results.
    */
   previewPane: PreviewPaneConfig;
+  /**
+   * Fork: archived notes, hidden from results unless included.
+   */
+  archive: ArchiveConfig;
   shouldSearchHeadings: boolean;
   strictHeadingsOnly: boolean;
   searchAllHeadings: boolean | number[];

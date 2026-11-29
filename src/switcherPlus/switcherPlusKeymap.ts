@@ -7,6 +7,7 @@ import {
   getSystemGlobalSearchInstance,
   logWarn,
   notifyError,
+  ArchiveFilter,
 } from 'src/utils';
 import {
   AnySuggestion,
@@ -42,6 +43,7 @@ import {
   TFile,
   PaneType,
   SplitDirection,
+  Notice,
 } from 'obsidian';
 import {
   CommandHandler,
@@ -187,6 +189,7 @@ export class SwitcherPlusKeymap {
     this.registerQuickOpenBindings(scope, config);
     this.registerFulltextSearchBindings(scope, config);
     this.registerOpenInBackgroundBindings(scope, config);
+    this.registerArchiveToggleBinding(scope, config);
   }
 
   removeDefaultTabKeyBinding(scope: Scope, config: SwitcherPlusSettings): void {
@@ -390,6 +393,28 @@ export class SwitcherPlusKeymap {
    * @param {Scope}
    * @param {SwitcherPlusSettings} config
    */
+  /**
+   * Fork: Mod+Shift+A switches archived notes on or off for this session, once an
+   * archive folder or value is set.
+   */
+  registerArchiveToggleBinding(scope: Scope, config: SwitcherPlusSettings): void {
+    if (config.archive && ArchiveFilter.isConfigured(config)) {
+      scope.register(['Mod', 'Shift'], 'a', () => {
+        const isIncluded = ArchiveFilter.toggleSession();
+        new Notice(isIncluded ? 'Archived notes shown' : 'Archived notes hidden', 1500);
+        this.refreshSuggestions();
+        return false;
+      });
+    }
+  }
+
+  /**
+   * Fork: runs the search again for the current input.
+   */
+  refreshSuggestions(): void {
+    this.modal?.inputEl?.dispatchEvent(new Event('input'));
+  }
+
   registerOpenInBackgroundBindings(scope: Scope, config: SwitcherPlusSettings): void {
     const {
       openInBackground: { isEnabled, openKeys },

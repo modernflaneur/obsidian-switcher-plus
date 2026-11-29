@@ -2,7 +2,12 @@ import { sortSearchResults, TFile, WorkspaceLeaf } from 'obsidian';
 import { InputInfo, ParsedCommand } from 'src/switcherPlus';
 import { Handler } from './handler';
 import { Searcher, StringSearcher } from 'src/search';
-import { FrontMatterParser, matcherFnForRegExList, walkVaultTree } from 'src/utils';
+import {
+  ArchiveFilter,
+  FrontMatterParser,
+  matcherFnForRegExList,
+  walkVaultTree,
+} from 'src/utils';
 import {
   AnySuggestion,
   MatchType,
@@ -162,7 +167,7 @@ export class PropertyListHandler extends Handler<PropertyListSuggestion> {
           const isUserIgnored =
             settings.excludeObsidianIgnoredFiles &&
             metadataCache.isUserIgnored(file.path);
-          if (isUserIgnored) {
+          if (isUserIgnored || ArchiveFilter.shouldHide(this.app, settings, file)) {
             return;
           }
 

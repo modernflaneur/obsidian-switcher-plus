@@ -63,6 +63,7 @@ function getDefaultSettingsData(): SettingsData {
     propertyFilter: { isEnabled: false, defaultProperty: 'type' },
     propertyIcon: { isEnabled: false, property: 'icon' },
     previewPane: { isEnabled: false },
+    archive: { folders: [], propertyValue: '', includeArchived: false },
     shouldSearchHeadings: true,
     strictHeadingsOnly: false,
     searchAllHeadings: [1, 2, 3, 4, 5, 6],
@@ -262,6 +263,11 @@ function getTransientSettingsData(): SettingsData {
     propertyFilter: { isEnabled: chance.bool(), defaultProperty: chance.word() },
     propertyIcon: { isEnabled: chance.bool(), property: chance.word() },
     previewPane: { isEnabled: chance.bool() },
+    archive: {
+      folders: [chance.word()],
+      propertyValue: `${chance.word()}: ${chance.word()}`,
+      includeArchived: chance.bool(),
+    },
     excludeLinkSubTypes: LinkType.Block,
     includeSidePanelViewTypes: [
       chance.word(),

@@ -18,6 +18,7 @@ import {
   PropertyFilterConfig,
   PropertyIconConfig,
   PreviewPaneConfig,
+  ArchiveConfig,
   QuickOpenConfig,
   RecentCommandDisplayOrder,
   RelationType,
@@ -80,6 +81,8 @@ export const NESTED_CONTROL_KEYS = [
   'propertyIcon.isEnabled',
   'propertyIcon.property',
   'previewPane.isEnabled',
+  'archive.propertyValue',
+  'archive.includeArchived',
   'insertLinkInEditor.useBasenameAsAlias',
   'insertLinkInEditor.useHeadingAsAlias',
   'renderMarkdownContentInSuggestions.isEnabled',
@@ -151,6 +154,11 @@ export class SwitcherPlusSettings {
       },
       previewPane: {
         isEnabled: false,
+      },
+      archive: {
+        folders: [],
+        propertyValue: '',
+        includeArchived: false,
       },
       shouldSearchHeadings: true,
       strictHeadingsOnly: false,
@@ -839,6 +847,14 @@ export class SwitcherPlusSettings {
     this.data.previewPane = value;
   }
 
+  get archive(): ArchiveConfig {
+    return this.data.archive;
+  }
+
+  set archive(value: ArchiveConfig) {
+    this.data.archive = value;
+  }
+
   get removeDefaultTabBinding(): boolean {
     return this.data.removeDefaultTabBinding;
   }
@@ -1082,6 +1098,7 @@ export class SwitcherPlusSettings {
         'propertyFilter',
         'propertyIcon',
         'previewPane',
+        'archive',
       ];
 
       const deepMerge = (key: keyof T) => {

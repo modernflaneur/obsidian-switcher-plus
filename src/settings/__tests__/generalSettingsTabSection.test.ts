@@ -692,6 +692,64 @@ describe('generalSettingsTabSection', () => {
     });
   });
 
+  describe('archive folders list', () => {
+    let openModalMock: jest.SpyInstance<Setting, [App, ListEntryModalOptions]>;
+    const getList = () =>
+      findListByHeading(sut.getSettingDefinitions(), 'Archive folders');
+
+    beforeEach(() => {
+      openModalMock = jest
+        .spyOn(ListEntryModal, 'openListEntryModal')
+        .mockReturnValue(mock<Setting>());
+      mockPluginSettingTab.update.mockReset();
+      config.archive = {
+        folders: ['x/Archive'],
+        propertyValue: '',
+        includeArchived: false,
+      };
+      jest.spyOn(config, 'save').mockReturnValue();
+    });
+
+    afterEach(() => {
+      openModalMock.mockRestore();
+      (config.save as jest.Mock).mockRestore();
+      config.archive = { folders: [], propertyValue: '', includeArchived: false };
+    });
+
+    it('should list the archive folders and the archive settings', () => {
+      const definitions = sut.getSettingDefinitions();
+
+      expect(getList().items).toEqual([{ name: 'x/Archive', searchable: false }]);
+      expect(findSettingByKey(definitions, 'archive.propertyValue').control.type).toBe(
+        'text',
+      );
+      expect(findSettingByKey(definitions, 'archive.includeArchived').control.type).toBe(
+        'toggle',
+      );
+    });
+
+    it('should add a folder without surrounding slashes', () => {
+      getList().addItem.action(null);
+      const { normalize, onSubmit, validate } = openModalMock.mock.calls[0][1];
+
+      expect(normalize(' /Old/ ')).toBe('Old');
+      expect(validate('x/Archive')).toEqual(expect.stringContaining('x/Archive'));
+
+      onSubmit('Old');
+
+      expect(config.archive.folders).toEqual(['x/Archive', 'Old']);
+      expect(config.save).toHaveBeenCalled();
+      expect(mockPluginSettingTab.update).toHaveBeenCalled();
+    });
+
+    it('should remove a folder', () => {
+      getList().onDelete(0);
+
+      expect(config.archive.folders).toEqual([]);
+      expect(config.save).toHaveBeenCalled();
+    });
+  });
+
   describe('icons from a property', () => {
     it('should define the icon property toggle and show the property row only when on', () => {
       const config = new SwitcherPlusSettings(null);

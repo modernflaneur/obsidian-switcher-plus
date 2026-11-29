@@ -179,4 +179,25 @@ describe('ModeHandler action rows', () => {
     expect(rows[0].type).toBe(SuggestionType.Action);
     getSuggestionsSpy.mockRestore();
   });
+
+  describe('filterArchivedSuggestions', () => {
+    it('should leave the list alone while nothing is archived', () => {
+      const results = [makeFileSuggestion(makeFile('a'))];
+      expect(sut.filterArchivedSuggestions(results)).toBe(results);
+      expect(sut.filterArchivedSuggestions(null)).toBeNull();
+    });
+
+    it('should leave out archived notes', () => {
+      settings.archive.folders = ['x/Archive'];
+      const kept = makeFile('Kept');
+      kept.path = 'Kept.md';
+      const archived = makeFile('Old');
+      archived.path = 'x/Archive/Old.md';
+      const keptSugg = makeFileSuggestion(kept);
+
+      expect(
+        sut.filterArchivedSuggestions([keptSugg, makeFileSuggestion(archived)]),
+      ).toEqual([keptSugg]);
+    });
+  });
 });

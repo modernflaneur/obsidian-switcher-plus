@@ -552,7 +552,82 @@ export class GeneralSettingsTabSection extends SettingsTabSection {
       this.createRenderMarkdownGroupDefinition(),
       this.createMatchPriorityGroupDefinition(),
       this.createPropertyIconGroupDefinition(),
+      this.createArchiveGroupDefinition(),
+      this.createArchiveFoldersDefinition(),
     ];
+  }
+
+  /**
+   * Fork: builds the group for archived notes.
+   * @returns SettingDefinitionGroup<SettingsControlKey>
+   */
+  private createArchiveGroupDefinition(): SettingDefinitionGroup<SettingsControlKey> {
+    return {
+      type: 'group',
+      heading: 'Archived notes',
+      items: [
+        {
+          name: 'Archive property value',
+          desc: 'Notes whose property has this value count as archived, written "property: value", for example "status: archived". Leave empty for none. Notes in the archive folders below count as archived too. Archived notes are left out of results; press Mod+Shift+A in the switcher to show them for that session.',
+          control: {
+            type: 'text',
+            key: 'archive.propertyValue',
+            placeholder: 'status: archived',
+          },
+        },
+        {
+          name: 'Include archived notes',
+          desc: 'When enabled, archived notes are always shown in results.',
+          control: { type: 'toggle', key: 'archive.includeArchived' },
+        },
+      ],
+    };
+  }
+
+  /**
+   * Fork: builds the list of archive folders.
+   * @returns SettingDefinitionList<SettingsControlKey>
+   */
+  private createArchiveFoldersDefinition(): SettingDefinitionList<SettingsControlKey> {
+    const { config } = this;
+
+    return {
+      type: 'list',
+      heading: 'Archive folders',
+      emptyState: 'No archive folders.',
+      addItem: {
+        name: 'Add archive folder',
+        action: () => {
+          openListEntryModal(this.app, {
+            title: 'Add archive folder',
+            desc: 'Notes in this folder and its subfolders count as archived.',
+            placeholder: 'x/Archive',
+            normalize: (value) => value.trim().replace(/^\/+|\/+$/g, ''),
+            validate: validateNewEntry(config.archive.folders),
+            onSubmit: (value) => {
+              config.archive = {
+                ...config.archive,
+                folders: [...config.archive.folders, value],
+              };
+              config.save();
+              this.mainSettingsTab.update();
+            },
+          });
+        },
+      },
+      onDelete: (index) => {
+        const folders = [...config.archive.folders];
+        folders.splice(index, 1);
+
+        config.archive = { ...config.archive, folders };
+        config.save();
+        this.mainSettingsTab.update();
+      },
+      items: config.archive.folders.map((entry) => ({
+        name: entry,
+        searchable: false,
+      })),
+    };
   }
 
   /**

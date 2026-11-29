@@ -110,7 +110,7 @@ export class SwitcherPlusModal {
       getSuggestions(input: string): AnySuggestion[] {
         const { exMode, plugin } = this;
         const query = exMode.inputTextForStandardMode(input);
-        const results = super.getSuggestions(query);
+        const results = exMode.filterArchivedSuggestions(super.getSuggestions(query));
         exMode.addPropertiesToStandardSuggestions(results, plugin.options);
         return exMode.insertActionSuggestions(results);
       }

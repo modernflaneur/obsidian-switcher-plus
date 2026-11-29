@@ -191,6 +191,19 @@ describe('propertyListHandler', () => {
       });
     });
 
+    it('should leave out archived notes', () => {
+      const kept = makeFile('Kept.md');
+      const old = makeFile('Old.md');
+      setFiles([kept, old]);
+      frontmatterByPath = {
+        'Kept.md': { type: 'book' },
+        'Old.md': { type: 'book', status: 'archived' },
+      };
+      settings.archive.propertyValue = 'status: archived';
+
+      expect(sut.getSuggestions(inputFor('book ')).map((s) => s.file)).toEqual([kept]);
+    });
+
     it('should leave out excluded folders and ignored files', () => {
       const kept = makeFile('Kept.md');
       const ignored = makeFile('Ignored.md');
