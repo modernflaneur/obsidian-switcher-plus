@@ -1,6 +1,6 @@
 # Quick Switcher++ (Brainforest): fork notes
 
-This is a fork of [Quick Switcher++](https://github.com/darlal/obsidian-switcher-plus) by darlal, licensed GPL-3.0 (see `LICENSE`, unchanged). It adds four general features that any user can switch on. Every one of them is off by default, so with no settings changed the fork behaves as upstream.
+This is a fork of [Quick Switcher++](https://github.com/darlal/obsidian-switcher-plus) by darlal, licensed GPL-3.0 (see `LICENSE`, unchanged). It adds four general features, and four parts of Typefold's search panel brought over whole, that any user can switch on. Every one of them is off by default, so with no settings changed the fork behaves as upstream.
 
 - **Upstream commit started from:** `5ed446e` (refactor: Vault setting should show trigger conflicts), version 6.3.1.
 - **Branch:** `brainforest`. `master` stays a clean mirror of upstream.
@@ -97,6 +97,46 @@ Rows are ordinary suggestions of a new type (`SuggestionType.Action`) inserted b
 
 **Reason.** Brainforest's "New as…" row (make a note of a chosen type from the typed text) needs a row in the switcher; a general hook lets any plugin add rows instead of a Brainforest-only patch.
 
+## 5. Recent notes grouped by day
+
+**What it does.** With nothing typed in Standard mode, the list shows the most recently edited notes, canvases and Bases, newest first, under the headings Today, Yesterday, Previous 7 days, Previous 30 days, then month and year (counted in calendar days, in the user's language). It keeps to *Excluded folders*, Obsidian's excluded files, archived notes (feature 8) and the existing limit *Number of recent files to show on open*. As soon as anything is typed, search works as before.
+
+**How it is switched on.** Settings → *Group recent notes by day*. Off: the usual recently opened list.
+
+**Files.** `src/switcherPlus/recentGroups.ts` (new), `ModeHandler.getRecentGroupedSuggestions`, `SwitcherPlusModal.getSuggestions`, `StandardExHandler.renderGroupLabel`, `FileSuggestion.groupLabel`, `styles.css`.
+
+**Reason.** Typefold's `recent` list.
+
+## 6. Cover picture in the preview
+
+**What it does.** The preview pane (feature 3) shows a cover picture above the header, from the first of the named properties that has a value. Accepts `[[pic.png]]`, `![[pic.png|300]]`, `![](pic.png)`, a plain path, or a web address.
+
+**How it is switched on.** It shows only while the preview pane is on. *Preview cover properties* defaults to `cover, banner`; empty means no cover.
+
+**Files.** `PreviewPane.getCoverSource` and `linkTarget` in `src/switcherPlus/previewPane.ts`, `styles.css`.
+
+**Reason.** Typefold's preview card cover.
+
+## 7. Copy a link with Mod+L
+
+**What it does.** ⌘L (Ctrl+L on Windows and Linux) copies a link to the highlighted result, in the vault's link format (wiki or Markdown, as Obsidian is set), and shows "Copied …". The switcher stays open. Headings and symbols copy a link to the heading.
+
+**How it is switched on.** Settings → *Copy a link with Mod+L*. The key is in `copyLink.keys`.
+
+**Files.** `registerCopyLinkBinding` and `copyLinkToSelectedItem` in `src/switcherPlus/switcherPlusKeymap.ts`.
+
+**Reason.** Typefold's `search` panel copy link key.
+
+## 8. Archived notes
+
+**What it does.** A note is archived when it sits in one of the archive folders, or its property has the archive value (for example `status: archived`, ignoring case). Archived notes are left out of Standard mode results, the grouped recent list and property filter mode. ⌘⇧A (Ctrl+Shift+A) in the switcher shows them for this opening and searches again; each new opening hides them again.
+
+**How it is switched on.** Settings → *Archive folders* (a list, e.g. `x/Archive`) and *Archive property value*. Both empty (the default) means nothing is archived and ⌘⇧A is not bound. *Include archived notes* always shows them.
+
+**Files.** `src/utils/archiveFilter.ts` (new), `ModeHandler.filterArchivedSuggestions` and `onOpen`, `SwitcherPlusModal.getSuggestions`, `PropertyListHandler`, `registerArchiveToggleBinding` in `src/switcherPlus/switcherPlusKeymap.ts`, `src/settings/generalSettingsTabSection.ts`.
+
+**Reason.** Typefold's `filter` "Include archived" switch.
+
 ## Settings added
 
 | Key | Default | Meaning |
@@ -107,6 +147,13 @@ Rows are ordinary suggestions of a new type (`SuggestionType.Action`) inserted b
 | `propertyIcon.isEnabled` | `false` | Icons from a property on or off. |
 | `propertyIcon.property` | `'icon'` | Property holding the icon. |
 | `previewPane.isEnabled` | `false` | Preview pane on or off. |
+| `previewPane.coverProperties` | `'cover, banner'` | Properties read for the preview cover, first with a value wins. |
+| `recentGroups.isEnabled` | `false` | Recent notes grouped by day on or off. |
+| `copyLink.isEnabled` | `false` | Mod+L copy link on or off. |
+| `copyLink.keys` | `Mod` + `l` | The copy link key. |
+| `archive.folders` | `[]` | Folders whose notes are archived. |
+| `archive.propertyValue` | `''` | `property: value` that marks a note archived. |
+| `archive.includeArchived` | `false` | Always show archived notes. |
 
 The settings version stays `2.0.0`: the new keys are merged over the defaults on load like upstream's own additions, so no data migration is needed.
 
@@ -144,11 +191,11 @@ this.app.workspace.onLayoutReady(() => {
 
 ## Tests and checks
 
-New tests: `src/Handlers/__tests__/propertyListHandler.test.ts`, `src/switcherPlus/__tests__/propertyFilterMode.test.ts`, `src/settings/__tests__/propertyFilterSettingsTabSection.test.ts`, `src/utils/__tests__/suggestionIcons.test.ts`, `src/switcherPlus/__tests__/previewPane.test.ts`, `src/api/__tests__/actions.test.ts`, `src/api/__tests__/api.test.ts`, `src/switcherPlus/__tests__/modeHandlerActions.test.ts`, plus additions to the existing settings, keymap, handler, utils, command definition and modal tests. Upstream's 99 % coverage threshold still holds.
+New tests: `src/Handlers/__tests__/propertyListHandler.test.ts`, `src/switcherPlus/__tests__/propertyFilterMode.test.ts`, `src/settings/__tests__/propertyFilterSettingsTabSection.test.ts`, `src/utils/__tests__/suggestionIcons.test.ts`, `src/switcherPlus/__tests__/previewPane.test.ts`, `src/api/__tests__/actions.test.ts`, `src/api/__tests__/api.test.ts`, `src/switcherPlus/__tests__/modeHandlerActions.test.ts`, `src/switcherPlus/__tests__/recentGroups.test.ts`, `src/utils/__tests__/archiveFilter.test.ts`, plus additions to the existing settings, keymap, handler, utils, command definition and modal tests. Upstream's 99 % coverage threshold still holds.
 
 Run: `npm run lint`, `npm test`, `npx tsc --noEmit`, `npm run check:dts`, `npm run build`.
 
 ## Not verified, and left out
 
-- None of this has been run inside Obsidian yet: layout of the preview pane (CSS grid on Obsidian's `.prompt`), icon alignment, and the order of close and choose for action rows are untested on screen.
-- Left out from Typefold's panel: grouping recent notes by day, a cover image in the preview, ⌘L copy link (upstream's ⌘I insert link is there), an "Include archived" switch (use *Excluded folders* or Obsidian's excluded files instead), and a "Title only" switch (property mode always searches names and aliases).
+- None of this has been run inside Obsidian yet: layout of the preview pane (CSS grid on Obsidian's `.prompt`), the cover picture, the group headings, icon alignment, the clipboard write, and the order of close and choose for action rows are untested on screen.
+- Left out from Typefold's panel: a "Title only" switch (property mode always searches names and aliases).
