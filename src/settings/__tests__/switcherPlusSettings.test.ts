@@ -65,6 +65,7 @@ function getDefaultSettingsData(): SettingsData {
     previewPane: { isEnabled: false, coverProperties: 'cover, banner' },
     archive: { folders: [], propertyValue: '', includeArchived: false },
     recentGroups: { isEnabled: false },
+    copyLink: { isEnabled: false, keys: { modifiers: ['Mod'], key: 'l' } },
     shouldSearchHeadings: true,
     strictHeadingsOnly: false,
     searchAllHeadings: [1, 2, 3, 4, 5, 6],
@@ -270,6 +271,7 @@ function getTransientSettingsData(): SettingsData {
       includeArchived: chance.bool(),
     },
     recentGroups: { isEnabled: chance.bool() },
+    copyLink: { isEnabled: chance.bool(), keys: { modifiers: ['Mod'], key: 'k' } },
     excludeLinkSubTypes: LinkType.Block,
     includeSidePanelViewTypes: [
       chance.word(),

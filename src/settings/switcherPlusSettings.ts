@@ -20,6 +20,7 @@ import {
   PreviewPaneConfig,
   ArchiveConfig,
   RecentGroupsConfig,
+  CopyLinkConfig,
   QuickOpenConfig,
   RecentCommandDisplayOrder,
   RelationType,
@@ -86,6 +87,7 @@ export const NESTED_CONTROL_KEYS = [
   'archive.propertyValue',
   'archive.includeArchived',
   'recentGroups.isEnabled',
+  'copyLink.isEnabled',
   'insertLinkInEditor.useBasenameAsAlias',
   'insertLinkInEditor.useHeadingAsAlias',
   'renderMarkdownContentInSuggestions.isEnabled',
@@ -166,6 +168,10 @@ export class SwitcherPlusSettings {
       },
       recentGroups: {
         isEnabled: false,
+      },
+      copyLink: {
+        isEnabled: false,
+        keys: { modifiers: ['Mod'], key: 'l' },
       },
       shouldSearchHeadings: true,
       strictHeadingsOnly: false,
@@ -870,6 +876,14 @@ export class SwitcherPlusSettings {
     this.data.recentGroups = value;
   }
 
+  get copyLink(): CopyLinkConfig {
+    return this.data.copyLink;
+  }
+
+  set copyLink(value: CopyLinkConfig) {
+    this.data.copyLink = value;
+  }
+
   get removeDefaultTabBinding(): boolean {
     return this.data.removeDefaultTabBinding;
   }
@@ -1115,6 +1129,7 @@ export class SwitcherPlusSettings {
         'previewPane',
         'archive',
         'recentGroups',
+        'copyLink',
       ];
 
       const deepMerge = (key: keyof T) => {

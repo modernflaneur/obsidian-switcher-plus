@@ -731,6 +731,13 @@ export type RecentGroupsConfig = {
   isEnabled: boolean;
 };
 
+export type CopyLinkConfig = {
+  /** Whether the copy link key is bound in the switcher. Off by default. */
+  isEnabled: boolean;
+  /** The key that copies a link to the highlighted result. Default Mod+L. */
+  keys: Hotkey;
+};
+
 export interface SettingsData {
   version: string;
   onOpenPreferNewTab: boolean;
@@ -770,6 +777,10 @@ export interface SettingsData {
    * Fork: recent notes grouped by day when nothing is typed.
    */
   recentGroups: RecentGroupsConfig;
+  /**
+   * Fork: a key that copies a link to the highlighted result.
+   */
+  copyLink: CopyLinkConfig;
   shouldSearchHeadings: boolean;
   strictHeadingsOnly: boolean;
   searchAllHeadings: boolean | number[];

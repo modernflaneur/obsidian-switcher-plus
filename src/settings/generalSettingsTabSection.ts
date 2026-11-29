@@ -428,6 +428,11 @@ export class GeneralSettingsTabSection extends SettingsTabSection {
         control: { type: 'toggle', key: 'onOpenPreferNewTab' },
       },
       {
+        name: 'Copy a link with Mod+L',
+        desc: 'When enabled, pressing Cmd+L (Ctrl+L on Windows and Linux) in the switcher copies a link to the highlighted note, in your link format, and keeps the switcher open.',
+        control: { type: 'toggle', key: 'copyLink.isEnabled' },
+      },
+      {
         name: 'Group recent notes by day',
         desc: 'When enabled and nothing is typed, the switcher lists the most recently edited notes, canvases and Bases, grouped Today, Yesterday, Previous 7 days, Previous 30 days, then by month, instead of the recently opened files.',
         control: { type: 'toggle', key: 'recentGroups.isEnabled' },

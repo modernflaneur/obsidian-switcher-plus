@@ -190,6 +190,7 @@ export class SwitcherPlusKeymap {
     this.registerFulltextSearchBindings(scope, config);
     this.registerOpenInBackgroundBindings(scope, config);
     this.registerArchiveToggleBinding(scope, config);
+    this.registerCopyLinkBinding(scope, config);
   }
 
   removeDefaultTabKeyBinding(scope: Scope, config: SwitcherPlusSettings): void {
@@ -405,6 +406,55 @@ export class SwitcherPlusKeymap {
         this.refreshSuggestions();
         return false;
       });
+    }
+  }
+
+  /**
+   * Fork: Mod+L (configurable) copies a link to the highlighted result, as Typefold's
+   * search panel did.
+   */
+  registerCopyLinkBinding(scope: Scope, config: SwitcherPlusSettings): void {
+    const { copyLink } = config;
+
+    if (copyLink?.isEnabled && copyLink.keys) {
+      scope.register(copyLink.keys.modifiers, copyLink.keys.key, () => {
+        void this.copyLinkToSelectedItem();
+        return false;
+      });
+    }
+  }
+
+  /**
+   * Fork: copies a link to the highlighted result to the clipboard, using the vault's
+   * link format, and says so in a notice. The switcher stays open.
+   * @returns Promise<boolean> true when a link was copied
+   */
+  async copyLinkToSelectedItem(): Promise<boolean> {
+    const {
+      chooser,
+      app: { workspace, fileManager, vault },
+    } = this;
+    const sugg = chooser.values?.[chooser.selectedItem];
+    const sourcePath = workspace.getActiveFile()?.path ?? '';
+    const link = sugg
+      ? generateMarkdownLink(fileManager, vault, sugg, sourcePath, {
+          useBasenameAsAlias: false,
+          useHeadingAsAlias: true,
+        })
+      : null;
+
+    if (!link) {
+      new Notice('Nothing to copy a link to');
+      return false;
+    }
+
+    try {
+      await navigator.clipboard.writeText(link);
+      new Notice(`Copied ${link}`, 1500);
+      return true;
+    } catch (error) {
+      notifyError('Unable to copy the link', error);
+      return false;
     }
   }
 

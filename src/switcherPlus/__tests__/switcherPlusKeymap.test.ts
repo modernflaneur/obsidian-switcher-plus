@@ -1265,6 +1265,91 @@ describe('SwitcherPlusKeymap', () => {
     });
   });
 
+  describe('copy link', () => {
+    const keys = { modifiers: ['Mod'] as Modifier[], key: 'l' };
+
+    const makeSut = (values: AnySuggestion[] = null, selectedItem = 0) => {
+      const chooser = mock<Chooser<AnySuggestion>>({ values, selectedItem });
+      const app = mock<App>({ workspace: mockWorkspace });
+      mockWorkspace.getActiveFile.mockReturnValue(null);
+      return new SwitcherPlusKeymap(app, mockScope, chooser, mockModal, mockConfig);
+    };
+
+    const setClipboard = (writeText: jest.Mock) => {
+      Object.defineProperty(global, 'navigator', {
+        value: { clipboard: { writeText } },
+        configurable: true,
+        writable: true,
+      });
+    };
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('should not bind the copy key while the setting is off', () => {
+      const scope = mock<Scope>({ keys: [] });
+      const sut = makeSut();
+
+      sut.registerCopyLinkBinding(
+        scope,
+        mock<SwitcherPlusSettings>({ copyLink: { isEnabled: false, keys } }),
+      );
+
+      expect(scope.register).not.toHaveBeenCalled();
+    });
+
+    it('should bind the copy key while the setting is on', () => {
+      const scope = mock<Scope>({ keys: [] });
+      const sut = makeSut();
+      const copySpy = jest.spyOn(sut, 'copyLinkToSelectedItem').mockResolvedValue(true);
+
+      sut.registerCopyLinkBinding(
+        scope,
+        mock<SwitcherPlusSettings>({ copyLink: { isEnabled: true, keys } }),
+      );
+
+      const [mods, key, handler] = scope.register.mock.calls[0];
+      expect(mods).toBe(keys.modifiers);
+      expect(key).toBe('l');
+      expect((handler as () => boolean)()).toBe(false);
+      expect(copySpy).toHaveBeenCalled();
+    });
+
+    it('should copy nothing when no item is highlighted', async () => {
+      const writeText = jest.fn();
+      setClipboard(writeText);
+      const sut = makeSut([]);
+
+      await expect(sut.copyLinkToSelectedItem()).resolves.toBe(false);
+      expect(writeText).not.toHaveBeenCalled();
+    });
+
+    it('should write the link to the clipboard', async () => {
+      const writeText = jest.fn().mockResolvedValue(undefined);
+      setClipboard(writeText);
+      const sut = makeSut([makeFileSuggestion()]);
+      const linkSpy = jest
+        .spyOn(Utils, 'generateMarkdownLink')
+        .mockReturnValue('[[Note]]');
+
+      await expect(sut.copyLinkToSelectedItem()).resolves.toBe(true);
+      expect(linkSpy).toHaveBeenCalledTimes(1);
+      expect(writeText).toHaveBeenCalledWith('[[Note]]');
+    });
+
+    it('should report a clipboard failure', async () => {
+      const error = new Error('denied');
+      setClipboard(jest.fn().mockRejectedValue(error));
+      const sut = makeSut([makeFileSuggestion()]);
+      jest.spyOn(Utils, 'generateMarkdownLink').mockReturnValue('[[Note]]');
+      const notifySpy = jest.spyOn(Utils, 'notifyError').mockReturnValue();
+
+      await expect(sut.copyLinkToSelectedItem()).resolves.toBe(false);
+      expect(notifySpy).toHaveBeenCalledWith('Unable to copy the link', error);
+    });
+  });
+
   describe('createPromptInstructionCommandEl', () => {
     let sut: SwitcherPlusKeymap;
     let mockParentEl: MockProxy<HTMLElement>;
