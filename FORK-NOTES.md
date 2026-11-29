@@ -10,7 +10,7 @@ This is a fork of [Quick Switcher++](https://github.com/darlal/obsidian-switcher
 | Change | Where | Reason |
 | --- | --- | --- |
 | Plugin id `switcher-plus-brainforest`, name `Quick Switcher++ (Brainforest)` | `manifest.json` | So Obsidian's updater never replaces the fork with upstream, and both can be installed side by side. |
-| On first load with no saved settings, copy `<configDir>/plugins/darlal-switcher-plus/data.json` through the vault adapter | `SwitcherPlusSettings.copySettingsFromOriginalPlugin` in `src/settings/switcherPlusSettings.ts`, called from `updateDataAndLoadSettings` | A user moving from upstream keeps their settings. It uses `vault.configDir`, not a hard-coded `.obsidian`, and does nothing if the fork already has settings or upstream has none. |
+| On first load with no saved settings, copy `<configDir>/plugins/darlal-switcher-plus/data.json` through the vault adapter | `SwitcherPlusSettings.copySettingsFromOriginalPlugin` in `src/settings/switcherPlusSettings.ts`, called from `updateDataAndLoadSettings` | A user moving from upstream keeps their settings. It uses `vault.configDir`, not a hard-coded `.obsidian`, and does nothing if the fork already has settings or upstream has none. It looks at the fork's own settings again just before writing, so settings that Sync delivers while the original's file is being read are never overwritten. Upstream's settings hold no sign-in token or API key, so nothing secret is copied. |
 
 Switch upstream off before switching the fork on: both register the same commands and both take over the mobile and new-tab launcher buttons.
 
@@ -29,7 +29,7 @@ Switch upstream off before switching the fork on: both register the same command
 
 Matching ignores case. List values match on any item, and a link value such as `[[Folder/Book|Shown]]` matches on its display text (or the note's name). Search covers names and aliases only, not paths, as Typefold's search panel does by default. Excluded folders and Obsidian's excluded files are respected. Each row shows the matching value as a small tag. Enter opens, and the usual keys (⌘Enter new tab, ⌘\ split, ⌘O window, ⌘I insert link) work as in the other file modes.
 
-**How it is switched on.** Settings → Custom mode behaviors → Property Filter Mode → *Enable property filter mode*. While off, the trigger is not registered at all (`getCommandStr` returns `''`), so `=` stays plain text and causes no trigger-conflict warnings. Command: *Open in Property Filter Mode*.
+**How it is switched on.** Settings → Custom mode behaviors → Property Filter Mode → *Enable property filter mode*. While off, the trigger is not registered at all (`getCommandStr` returns `''`), so `=` stays plain text and causes no trigger-conflict warnings. Command: *Open in Property Filter Mode*, offered in the palette (and the ribbon, and `api.open`) only while the mode is on, so a disabled mode can't put `=` into the input. A note whose property is empty (`type: []`) has no value to match or show, so even a bare `=` does not list it.
 
 **Files.** `src/Handlers/propertyListHandler.ts` (new handler: `parseFilter`, `findMatchingValue`, suggestions, render, choose), `src/utils/frontMatterParser.ts` (`getPropertyValues`, `stripWikilink`), `src/settings/propertyFilterSettingsTabSection.ts`, plus wiring in `src/types/sharedTypes.ts` (`Mode.PropertyList = 512`, `SuggestionType.PropertyList`, `PropertyListSuggestion`), `src/switcherPlus/commandDefinitions.ts`, `src/switcherPlus/switcherPlusKeymap.ts` (file-mode keys, trigger instruction), `src/utils/utils.ts` (link insertion, destination file).
 
@@ -41,7 +41,7 @@ Matching ignores case. List values match on any item, and a link value such as `
 
 **How it is switched on.** Settings → *Icons from a property* → *Show an icon from a property*; *Icon property* defaults to `icon`.
 
-**Files.** `src/utils/suggestionIcons.ts` (new: resolvers, lookup, render), `Handler.renderFileIcon` in `src/Handlers/handler.ts` (called from `renderAsFileInfoPanel`, so every file-based row in every mode gets it), `styles.css`.
+**Files.** `src/utils/suggestionIcons.ts` (new: resolvers, lookup, render), `Handler.renderFileIcon` in `src/Handlers/handler.ts` (called from `renderAsFileInfoPanel`, so every file-based row gets it, and from the Headings rows). Symbols mode rows show no icon: they all belong to one note., `styles.css`.
 
 **Reason.** Lets results show what a note is at a glance (Typefold's type icon in results, and the "recent" item). The resolver hook means Brainforest can show its types' icons and colours without writing an `icon` property into every note.
 
@@ -99,7 +99,7 @@ Rows are ordinary suggestions of a new type (`SuggestionType.Action`) inserted b
 
 ## 5. Recent notes grouped by day
 
-**What it does.** With nothing typed in Standard mode, the list shows the most recently edited notes, canvases and Bases, newest first, under the headings Today, Yesterday, Previous 7 days, Previous 30 days, then month and year (counted in calendar days, in the user's language). It keeps to *Excluded folders*, Obsidian's excluded files, archived notes (feature 8) and the existing limit *Number of recent files to show on open*. As soon as anything is typed, search works as before.
+**What it does.** With nothing typed in Standard mode, the list shows the most recently edited notes, canvases and Bases, newest first, under the headings Today, Yesterday, Previous 7 days, Previous 30 days, then month and year (counted in calendar days, in the user's language). It keeps to *Excluded folders*, Obsidian's excluded files, archived notes (feature 8) and the existing limit *Max recent files to show* (0 shows none, as in the ungrouped list). As soon as anything is typed, search works as before.
 
 **How it is switched on.** Settings → *Group recent notes by day*. Off: the usual recently opened list.
 
@@ -129,9 +129,9 @@ Rows are ordinary suggestions of a new type (`SuggestionType.Action`) inserted b
 
 ## 8. Archived notes
 
-**What it does.** A note is archived when it sits in one of the archive folders, or its property has the archive value (for example `status: archived`, ignoring case). Archived notes are left out of Standard mode results, the grouped recent list and property filter mode. ⌘⇧A (Ctrl+Shift+A) in the switcher shows them for this opening and searches again; each new opening hides them again.
+**What it does.** A note is archived when it sits in one of the archive folders, or its property has the archive value (for example `status: archived`, ignoring case). Archived notes are left out of Standard mode results, the grouped recent list, property filter mode and Headings mode (which lists notes from the whole vault). Modes that list what the user picked (open editors, bookmarks, related items, one note's symbols) keep everything. ⌘⇧A (Ctrl+Shift+A) in the switcher shows them for this opening and searches again; each new opening hides them again.
 
-**How it is switched on.** Settings → *Archive folders* (a list, e.g. `x/Archive`) and *Archive property value*. Both empty (the default) means nothing is archived and ⌘⇧A is not bound. *Include archived notes* always shows them.
+**How it is switched on.** Settings → *Archive folders* (a list, e.g. `x/Archive`) and *Archive property value*. Both empty (the default) means nothing is archived and ⌘⇧A is not bound. *Include archived notes* always shows them, and then ⌘⇧A says so instead of switching. Touch-only phones have no key for the in-switcher switch, so there *Include archived notes* in settings is the only way to see them.
 
 **Files.** `src/utils/archiveFilter.ts` (new), `ModeHandler.filterArchivedSuggestions` and `onOpen`, `SwitcherPlusModal.getSuggestions`, `PropertyListHandler`, `registerArchiveToggleBinding` in `src/switcherPlus/switcherPlusKeymap.ts`, `src/settings/generalSettingsTabSection.ts`.
 
@@ -154,6 +154,8 @@ Rows are ordinary suggestions of a new type (`SuggestionType.Action`) inserted b
 | `archive.folders` | `[]` | Folders whose notes are archived. |
 | `archive.propertyValue` | `''` | `property: value` that marks a note archived. |
 | `archive.includeArchived` | `false` | Always show archived notes. |
+
+The preview pane wraps the chooser's methods only while it is on and not on a phone; with it off the chooser is untouched.
 
 The settings version stays `2.0.0`: the new keys are merged over the defaults on load like upstream's own additions, so no data migration is needed.
 
@@ -186,7 +188,7 @@ this.app.workspace.onLayoutReady(() => {
 ```
 
 - Start page search field: `api.open()`.
-- Search within one type: `api.open({ text: '=book ' })`, or read the trigger from `plugin.options.propertyListCommand`. This needs property filter mode switched on in the fork's settings.
+- Search within one type: `api.open({ mode: 'PropertyList', text: 'book ' })` (the mode's trigger is put in front of the text), or `api.open({ text: '=book ' })`. Both need property filter mode switched on in the fork's settings; `open` returns `false` for a mode that is switched off.
 - If the fork is reloaded while Brainforest runs, its registries start empty; Brainforest re-registers on its next load. Listening for the plugin being re-enabled is left to Brainforest.
 
 ## Tests and checks
