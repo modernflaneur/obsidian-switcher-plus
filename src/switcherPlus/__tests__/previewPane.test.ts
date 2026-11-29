@@ -60,7 +60,7 @@ describe('PreviewPane', () => {
     mockMetadataCache = mock<MetadataCache>();
     mockApp = mock<App>({ vault: mockVault, metadataCache: mockMetadataCache });
     settings = {
-      previewPane: { isEnabled: true },
+      previewPane: { isEnabled: true, coverProperties: 'cover, banner' },
       propertyIcon: { isEnabled: false, property: 'icon' },
     };
     sut = new PreviewPane(mockApp, settings);
@@ -380,5 +380,80 @@ describe('PreviewPane', () => {
         );
       },
     );
+  });
+
+  describe('cover picture', () => {
+    const coverFile = new TFile();
+
+    beforeEach(() => {
+      mockVault.getResourcePath.mockReturnValue('app://cover.png');
+    });
+
+    const withFrontmatter = (frontmatter: Record<string, unknown>) =>
+      mockMetadataCache.getFileCache.mockReturnValue({
+        frontmatter,
+      });
+
+    it('should resolve a wikilink cover to a vault file', () => {
+      withFrontmatter({ Cover: '![[cover.png|300]]' });
+      mockMetadataCache.getFirstLinkpathDest.mockReturnValue(coverFile);
+      const file = makeFile('Dune', 'md');
+
+      expect(sut.getCoverSource(file)).toBe('app://cover.png');
+      expect(mockMetadataCache.getFirstLinkpathDest).toHaveBeenCalledWith(
+        'cover.png',
+        file.path,
+      );
+    });
+
+    it('should fall back to the next property and accept web addresses', () => {
+      withFrontmatter({ cover: '', banner: ['https://example.com/b.jpg'] });
+
+      expect(sut.getCoverSource(makeFile('Dune', 'md'))).toBe(
+        'https://example.com/b.jpg',
+      );
+    });
+
+    it('should give nothing for missing files, other file types or no properties', () => {
+      withFrontmatter({ cover: 'missing.png', banner: 3 });
+      mockMetadataCache.getFirstLinkpathDest.mockReturnValue(null);
+
+      expect(sut.getCoverSource(makeFile('Dune', 'md'))).toBeNull();
+      expect(sut.getCoverSource(makeFile('Board', 'canvas'))).toBeNull();
+
+      settings.previewPane.coverProperties = ' , ';
+      expect(sut.getCoverSource(makeFile('Dune', 'md'))).toBeNull();
+
+      settings.previewPane.coverProperties = undefined;
+      expect(sut.getCoverSource(makeFile('Dune', 'md'))).toBeNull();
+    });
+
+    it('should show the cover above the header', async () => {
+      sut.attach(makeEl());
+      const paneEl = sut.containerEl as MockEl;
+      paneEl.created.length = 0;
+      jest.spyOn(sut, 'getCoverSource').mockReturnValue('app://cover.png');
+      mockVault.cachedRead.mockResolvedValue('');
+
+      await sut.renderFile(makeFile('Dune', 'md'));
+
+      expect(paneEl.createEl).toHaveBeenCalledWith('img', {
+        cls: ['qsp-preview-cover'],
+        attr: { src: 'app://cover.png', alt: '' },
+      });
+      expect(paneEl.createEl.mock.invocationCallOrder[0]).toBeLessThan(
+        paneEl.createDiv.mock.invocationCallOrder.at(-3),
+      );
+    });
+
+    test.each([
+      ['![[pic.png|300]]', 'pic.png'],
+      ['[[folder/pic.png#x]]', 'folder/pic.png'],
+      ['![alt](pic.png)', 'pic.png'],
+      ['"pic.png"', 'pic.png'],
+      [' pic.png ', 'pic.png'],
+    ])('linkTarget(%p) should be %p', (value, expected) => {
+      expect(PreviewPane.linkTarget(value)).toBe(expected);
+    });
   });
 });

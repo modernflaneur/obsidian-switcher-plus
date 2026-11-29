@@ -62,7 +62,7 @@ function getDefaultSettingsData(): SettingsData {
     propertyListCommand: '=',
     propertyFilter: { isEnabled: false, defaultProperty: 'type' },
     propertyIcon: { isEnabled: false, property: 'icon' },
-    previewPane: { isEnabled: false },
+    previewPane: { isEnabled: false, coverProperties: 'cover, banner' },
     archive: { folders: [], propertyValue: '', includeArchived: false },
     recentGroups: { isEnabled: false },
     shouldSearchHeadings: true,
@@ -263,7 +263,7 @@ function getTransientSettingsData(): SettingsData {
     propertyListCommand: chance.word(),
     propertyFilter: { isEnabled: chance.bool(), defaultProperty: chance.word() },
     propertyIcon: { isEnabled: chance.bool(), property: chance.word() },
-    previewPane: { isEnabled: chance.bool() },
+    previewPane: { isEnabled: chance.bool(), coverProperties: chance.word() },
     archive: {
       folders: [chance.word()],
       propertyValue: `${chance.word()}: ${chance.word()}`,

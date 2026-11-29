@@ -438,6 +438,16 @@ export class GeneralSettingsTabSection extends SettingsTabSection {
         control: { type: 'toggle', key: 'previewPane.isEnabled' },
       },
       {
+        name: 'Preview cover properties',
+        desc: 'Frontmatter properties holding a cover picture for the top of the preview, separated by commas and tried in order. The value can be a wikilink, a path in the vault or a web address. Leave empty for no cover.',
+        visible: () => this.config.previewPane.isEnabled,
+        control: {
+          type: 'text',
+          key: 'previewPane.coverProperties',
+          placeholder: 'cover, banner',
+        },
+      },
+      {
         name: 'Show indicator icons',
         desc: 'Display icons to indicate that an item is recent, bookmarked, etc..',
         control: { type: 'toggle', key: 'showOptionalIndicatorIcons' },

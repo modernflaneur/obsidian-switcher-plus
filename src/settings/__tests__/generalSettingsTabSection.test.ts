@@ -750,6 +750,21 @@ describe('generalSettingsTabSection', () => {
     });
   });
 
+  it('should show the cover properties row only while the preview pane is on', () => {
+    const row = findSettingByKey(
+      sut.getSettingDefinitions(),
+      'previewPane.coverProperties',
+    );
+    const visible = row.visible as () => boolean;
+
+    config.previewPane.isEnabled = false;
+    expect(visible()).toBe(false);
+
+    config.previewPane.isEnabled = true;
+    expect(visible()).toBe(true);
+    config.previewPane.isEnabled = false;
+  });
+
   describe('icons from a property', () => {
     it('should define the icon property toggle and show the property row only when on', () => {
       const config = new SwitcherPlusSettings(null);

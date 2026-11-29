@@ -161,6 +161,14 @@ export class PreviewPane {
     this.unloadComponent();
     containerEl.empty();
 
+    const coverSrc = this.getCoverSource(file);
+    if (coverSrc) {
+      containerEl.createEl('img', {
+        cls: ['qsp-preview-cover'],
+        attr: { src: coverSrc, alt: '' },
+      });
+    }
+
     const headerEl = containerEl.createDiv({ cls: ['qsp-preview-header'] });
     const spec = SuggestionIcons.getIconForFile(app, settings, file);
     if (spec) {
@@ -201,6 +209,69 @@ export class PreviewPane {
         await MarkdownRenderer.render(app, markdown, bodyEl, file.path, component);
       }
     }
+  }
+
+  /**
+   * The address of a note's cover picture, from the first cover property that names
+   * one: a web address as it is, or a wikilink or path resolved to a vault file.
+   * @param  {TFile} file
+   * @returns string | null
+   */
+  getCoverSource(file: TFile): string | null {
+    const { app, settings } = this;
+    const frontmatter =
+      file.extension === 'md' ? app.metadataCache.getFileCache(file)?.frontmatter : null;
+    const properties = (settings.previewPane?.coverProperties ?? '')
+      .split(',')
+      .map((p) => p.trim().toLowerCase())
+      .filter((p) => p.length);
+
+    if (!frontmatter || !properties.length) {
+      return null;
+    }
+
+    for (const property of properties) {
+      const key = Object.keys(frontmatter).find((k) => k.toLowerCase() === property);
+      const raw: unknown = key === undefined ? undefined : frontmatter[key];
+      const value = Array.isArray(raw) ? (raw as unknown[])[0] : raw;
+      const target = typeof value === 'string' ? PreviewPane.linkTarget(value) : '';
+
+      if (!target) {
+        continue;
+      }
+
+      if (/^(https?|app|data):/i.test(target)) {
+        return target;
+      }
+
+      const dest = app.metadataCache.getFirstLinkpathDest(target, file.path);
+      if (dest) {
+        return app.vault.getResourcePath(dest);
+      }
+    }
+
+    return null;
+  }
+
+  /**
+   * The target of a cover value: `![[pic.png|300]]`, `[[pic.png]]`, `![](pic.png)`,
+   * `"pic.png"` and `pic.png` all give `pic.png`.
+   * @param  {string} value
+   * @returns string
+   */
+  static linkTarget(value: string): string {
+    let text = value.trim().replace(/^["']|["']$/g, '');
+
+    const wikilink = /^!?\[\[([^\]|#]*)[^\]]*\]\]$/.exec(text);
+    const mdLink = /^!?\[[^\]]*\]\(([^)]*)\)$/.exec(text);
+
+    if (wikilink) {
+      text = wikilink[1];
+    } else if (mdLink) {
+      text = mdLink[1];
+    }
+
+    return text.trim();
   }
 
   private unloadComponent(): void {

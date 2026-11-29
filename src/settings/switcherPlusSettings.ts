@@ -82,6 +82,7 @@ export const NESTED_CONTROL_KEYS = [
   'propertyIcon.isEnabled',
   'propertyIcon.property',
   'previewPane.isEnabled',
+  'previewPane.coverProperties',
   'archive.propertyValue',
   'archive.includeArchived',
   'recentGroups.isEnabled',
@@ -156,6 +157,7 @@ export class SwitcherPlusSettings {
       },
       previewPane: {
         isEnabled: false,
+        coverProperties: 'cover, banner',
       },
       archive: {
         folders: [],

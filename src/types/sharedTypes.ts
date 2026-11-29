@@ -706,6 +706,11 @@ export type PreviewPaneConfig = {
    * never shown on phones.
    */
   isEnabled: boolean;
+  /**
+   * Comma separated frontmatter properties holding a cover picture shown at the top of
+   * the preview, tried in order. A wikilink, a vault path or a web address.
+   */
+  coverProperties: string;
 };
 
 export type ArchiveConfig = {
