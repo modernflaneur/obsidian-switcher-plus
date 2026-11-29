@@ -97,6 +97,7 @@ const MODES_CUSTOM_FILE_BASED = [
   Mode.RelatedItemsList,
   Mode.BookmarksList,
   Mode.SymbolList,
+  Mode.PropertyList,
 ];
 
 const MODES_CUSTOM_ALL = [
@@ -798,6 +799,10 @@ export class SwitcherPlusKeymap {
       [config.relatedItemsListActiveEditorCommand, 'related items (active editor)'],
       [config.relatedItemsListCommand, 'related items (embedded)'],
     ]);
+
+    if (config.propertyFilter.isEnabled && config.propertyListCommand) {
+      instructionsByModeTrigger.set(config.propertyListCommand, 'property filter');
+    }
 
     const modeInstructionsEl = this.getCustomInstructionsEl('modes', parentEl);
     modeInstructionsEl.detach();

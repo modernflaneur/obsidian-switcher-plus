@@ -7,6 +7,7 @@ import {
   MetadataCache,
   HeadingCache,
   Notice,
+  SearchResult,
 } from 'obsidian';
 import {
   BookmarksSuggestion,
@@ -301,6 +302,38 @@ describe('utils', () => {
         activeFilePath,
         null,
         alias,
+      );
+    });
+
+    it('should generate a link for PropertyList suggestions, using a matched alias', () => {
+      const alias = chance.word();
+      const base = {
+        type: SuggestionType.PropertyList as const,
+        file: destFile,
+        item: destFile,
+        propertyValue: 'book',
+        match: null as SearchResult,
+      };
+
+      generateMarkdownLink(
+        mockFileManager,
+        mockVault,
+        { ...base, alias },
+        activeFilePath,
+      );
+      expect(mockFileManager.generateMarkdownLink).toHaveBeenLastCalledWith(
+        destFile,
+        activeFilePath,
+        null,
+        alias,
+      );
+
+      generateMarkdownLink(mockFileManager, mockVault, base, activeFilePath);
+      expect(mockFileManager.generateMarkdownLink).toHaveBeenLastCalledWith(
+        destFile,
+        activeFilePath,
+        null,
+        destFile.basename,
       );
     });
 

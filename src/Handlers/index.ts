@@ -8,3 +8,4 @@ export * from './handler';
 export * from './relatedItemsHandler';
 export * from './standardExHandler';
 export * from './vaultHandler';
+export * from './propertyListHandler';

@@ -57,6 +57,11 @@ describe('getCommandDefinitions', () => {
         'Related Items list mode trigger - Active editor only',
       ],
       ['switcher-plus:open-vaults', 'vaultListCommand', 'Vault list mode trigger'],
+      [
+        'switcher-plus:open-property-filter',
+        'propertyListCommand',
+        'Property filter mode trigger',
+      ],
     ]);
   });
 
@@ -65,6 +70,7 @@ describe('getCommandDefinitions', () => {
       ({ parserCommand }) => parserCommand.settingsTriggerKey,
     );
     const expected = definitions.map(() => chance.string({ length: 8 }));
+    config.propertyFilter.isEnabled = true;
 
     definitions.forEach(({ parserCommand }, i) => {
       config[parserCommand.settingsTriggerKey] = expected[i];
@@ -73,6 +79,19 @@ describe('getCommandDefinitions', () => {
     expect(definitions.map(({ parserCommand }) => parserCommand.getCommandStr())).toEqual(
       expected,
     );
+  });
+
+  it('should give property filter mode no trigger while it is switched off', () => {
+    const def = getCommandDefinitions(config).find(
+      ({ commandId }) => commandId === 'switcher-plus:open-property-filter',
+    );
+
+    config.propertyListCommand = '=';
+    config.propertyFilter.isEnabled = false;
+    expect(def.parserCommand.getCommandStr()).toBe('');
+
+    config.propertyFilter.isEnabled = true;
+    expect(def.parserCommand.getCommandStr()).toBe('=');
   });
 
   it('should give Standard mode no trigger', () => {

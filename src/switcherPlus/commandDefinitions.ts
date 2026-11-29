@@ -12,6 +12,7 @@ import {
   SymbolHandler,
   VaultHandler,
   WorkspaceHandler,
+  PropertyListHandler,
 } from 'src/Handlers';
 import { AnySuggestion, Mode, SuggestionType } from 'src/types';
 
@@ -280,6 +281,23 @@ export function getCommandDefinitions(config: SwitcherPlusSettings): CommandDefi
       parserCommand: {
         type: 'prefix',
         ...trigger('vaultListCommand', 'Vault list mode trigger'),
+      },
+    },
+    {
+      // Fork: property filter mode. The trigger only counts while the mode is
+      // switched on, so a disabled mode can't capture input or raise conflicts.
+      commandId: 'switcher-plus:open-property-filter',
+      commandName: 'Open in Property Filter Mode',
+      mode: Mode.PropertyList,
+      iconId: 'lucide-list-filter',
+      handlerClass: PropertyListHandler,
+      ownSuggestionTypes: [SuggestionType.PropertyList],
+      parserCommand: {
+        type: 'prefix',
+        settingsTriggerKey: 'propertyListCommand',
+        settingsTriggerName: 'Property filter mode trigger',
+        getCommandStr: () =>
+          config.propertyFilter.isEnabled ? config.propertyListCommand : '',
       },
     },
   ];

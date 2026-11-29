@@ -1169,6 +1169,43 @@ describe('SwitcherPlusKeymap', () => {
 
       expect(mockParentEl.appendChild).toHaveBeenCalled();
     });
+
+    it('should list the property filter trigger only while that mode is on', () => {
+      const createSpy = jest.spyOn(
+        SwitcherPlusKeymap.prototype,
+        'createPromptInstructionCommandEl',
+      );
+      const hasPropertyInstruction = () =>
+        createSpy.mock.calls.some(
+          ([, command, purpose]) => command === '=' && purpose === 'property filter',
+        );
+      const makeConfig = (isEnabled: boolean) =>
+        mock<SwitcherPlusSettings>({
+          closeWhenEmptyKeys: [],
+          propertyListCommand: '=',
+          propertyFilter: { isEnabled, defaultProperty: 'type' },
+        });
+
+      new SwitcherPlusKeymap(
+        mockApp,
+        mockScope,
+        mockChooser,
+        mockModal,
+        makeConfig(false),
+      );
+      expect(hasPropertyInstruction()).toBe(false);
+
+      new SwitcherPlusKeymap(
+        mockApp,
+        mockScope,
+        mockChooser,
+        mockModal,
+        makeConfig(true),
+      );
+      expect(hasPropertyInstruction()).toBe(true);
+
+      createSpy.mockRestore();
+    });
   });
 
   describe('createPromptInstructionCommandEl', () => {

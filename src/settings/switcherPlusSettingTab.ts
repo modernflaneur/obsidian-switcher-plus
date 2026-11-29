@@ -8,6 +8,7 @@ import { EditorSettingsTabSection } from './editorSettingsTabSection';
 import { HeadingsSettingsTabSection } from './headingsSettingsTabSection';
 import { SymbolSettingsTabSection } from './symbolSettingsTabSection';
 import { VaultListSettingsTabSection } from './vaultListSettingsTabSection';
+import { PropertyFilterSettingsTabSection } from './propertyFilterSettingsTabSection';
 import { SettingsControlKey, SwitcherPlusSettings } from './switcherPlusSettings';
 import { App, PluginSettingTab, SettingDefinitionItem } from 'obsidian';
 import { isTriggerSettingKey, logError } from 'src/utils';
@@ -37,6 +38,7 @@ export class SwitcherPlusSettingTab extends PluginSettingTab {
     BookmarksSettingsTabSection,
     WorkspaceSettingsTabSection,
     VaultListSettingsTabSection,
+    PropertyFilterSettingsTabSection,
   ];
 
   constructor(

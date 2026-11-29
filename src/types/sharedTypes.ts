@@ -42,6 +42,7 @@ export enum Mode {
   CommandList = 64,
   RelatedItemsList = 128,
   VaultList = 256,
+  PropertyList = 512,
 }
 
 export type RecentCommandDisplayOrder = 'desc' | 'asc';
@@ -281,6 +282,7 @@ export enum SuggestionType {
   CommandList = 'commandList',
   RelatedItemsList = 'relatedItemsList',
   VaultList = 'vaultList',
+  PropertyList = 'propertyList',
   File = 'file',
   Alias = 'alias',
   Unresolved = 'unresolved',
@@ -376,6 +378,18 @@ export interface VaultSuggestion extends Omit<Suggestion<string>, 'file'> {
   isOpen?: boolean;
 }
 
+/**
+ * A note shown in property filter mode: its frontmatter property holds the value
+ * the user typed after the mode trigger.
+ */
+export interface PropertyListSuggestion extends Suggestion<TFile> {
+  type: SuggestionType.PropertyList;
+  /** The property value that matched the filter, as written in the note. */
+  propertyValue: string;
+  /** Set when the search text matched one of the note's aliases. */
+  alias?: string;
+}
+
 export type AnyExSuggestionPayload = WorkspaceLeaf | SymbolInfo | WorkspaceInfo;
 
 export type AnyExSuggestion =
@@ -386,7 +400,8 @@ export type AnyExSuggestion =
   | BookmarksSuggestion
   | CommandSuggestion
   | VaultSuggestion
-  | RelatedItemsSuggestion;
+  | RelatedItemsSuggestion
+  | PropertyListSuggestion;
 
 export type AnySystemSuggestion = FileSuggestion | AliasSuggestion | UnresolvedSuggestion;
 
@@ -617,6 +632,20 @@ export type OpenInBackgroundConfig = {
   }>;
 };
 
+export type PropertyFilterConfig = {
+  /**
+   * Whether property filter mode is turned on. Off by default, so its trigger does
+   * nothing until the user switches it on.
+   */
+  isEnabled: boolean;
+  /**
+   * The frontmatter property filtered on when the user types only a value after the
+   * trigger, for example `type` so that `=book` finds notes with `type: book`. A
+   * different property can be named inline as `=status:done`.
+   */
+  defaultProperty: string;
+};
+
 export interface SettingsData {
   version: string;
   onOpenPreferNewTab: boolean;
@@ -635,6 +664,11 @@ export interface SettingsData {
   vaultListCommand: string;
   relatedItemsListCommand: string;
   relatedItemsListActiveEditorCommand: string;
+  propertyListCommand: string;
+  /**
+   * Fork: configuration for property filter mode.
+   */
+  propertyFilter: PropertyFilterConfig;
   shouldSearchHeadings: boolean;
   strictHeadingsOnly: boolean;
   searchAllHeadings: boolean | number[];

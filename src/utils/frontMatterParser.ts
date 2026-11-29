@@ -28,6 +28,67 @@ export class FrontMatterParser {
     return tags;
   }
 
+  /**
+   * Fork: reads the values of one frontmatter property, for property filter mode and
+   * property icons. The property name is matched without regard to case. Strings,
+   * numbers and booleans are returned as text, lists give one entry per item, and a
+   * wikilink value such as `[[Folder/Book|Shown]]` gives its display text, or the
+   * linked note's name when it has none. Unlike aliases and tags, a string is not split
+   * on commas, because a value such as "Smith, Ada" is one value.
+   *
+   * @param frontMatter - The frontmatter cache object from Obsidian
+   * @param property - The property name
+   * @returns The non-empty values, empty when the property is missing
+   */
+  static getPropertyValues(frontMatter: FrontMatterCache, property: string): string[] {
+    const values: string[] = [];
+    const wanted = property?.trim().toLowerCase();
+
+    if (!frontMatter || !wanted) {
+      return values;
+    }
+
+    const key = Object.keys(frontMatter).find((k) => k.toLowerCase() === wanted);
+    const raw: unknown = key === undefined ? undefined : frontMatter[key];
+    const items: unknown[] = Array.isArray(raw) ? raw : [raw];
+
+    for (const item of items) {
+      if (typeof item === 'string') {
+        const text = FrontMatterParser.stripWikilink(item.trim());
+
+        if (text.length) {
+          values.push(text);
+        }
+      } else if (typeof item === 'number' || typeof item === 'boolean') {
+        values.push(String(item));
+      }
+    }
+
+    return values;
+  }
+
+  /**
+   * Turns `[[target|display]]` into `display` and `[[folder/target#heading]]` into
+   * `target`. Any other text is returned unchanged.
+   * @param value - The trimmed property text
+   * @returns string
+   */
+  static stripWikilink(value: string): string {
+    const match = /^\[\[([^\]|]*)(?:\|([^\]]*))?\]\]$/.exec(value);
+
+    if (!match) {
+      return value;
+    }
+
+    const [, target, display] = match;
+    if (display?.trim().length) {
+      return display.trim();
+    }
+
+    const withoutSubpath = target.split('#')[0];
+    return withoutSubpath.slice(withoutSubpath.lastIndexOf('/') + 1).trim();
+  }
+
   private static getValueForKey(
     frontMatter: FrontMatterCache,
     keyPattern: RegExp,

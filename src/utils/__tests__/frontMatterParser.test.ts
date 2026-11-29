@@ -251,4 +251,61 @@ describe('FrontMatterParser', () => {
       );
     });
   });
+
+  describe('getPropertyValues', () => {
+    it('should return an empty array without frontmatter or property', () => {
+      expect(FrontMatterParser.getPropertyValues(null, 'type')).toEqual([]);
+      expect(FrontMatterParser.getPropertyValues({ type: 'book' }, '')).toEqual([]);
+      expect(FrontMatterParser.getPropertyValues({ type: 'book' }, null)).toEqual([]);
+    });
+
+    it('should return an empty array when the property is missing', () => {
+      expect(FrontMatterParser.getPropertyValues({ status: 'done' }, 'type')).toEqual([]);
+    });
+
+    it('should match the property name without regard to case', () => {
+      expect(FrontMatterParser.getPropertyValues({ Type: 'Book' }, ' type ')).toEqual([
+        'Book',
+      ]);
+    });
+
+    it('should not split a string on commas', () => {
+      expect(
+        FrontMatterParser.getPropertyValues({ author: 'Smith, Ada' }, 'author'),
+      ).toEqual(['Smith, Ada']);
+    });
+
+    it('should read lists, numbers and booleans, and skip empty or other values', () => {
+      const fm = { type: ['book', ' ', 3, true, null, { a: 1 }, ''] };
+
+      expect(FrontMatterParser.getPropertyValues(fm, 'type')).toEqual([
+        'book',
+        '3',
+        'true',
+      ]);
+    });
+
+    it('should read wikilink values', () => {
+      const fm = {
+        up: ['[[Folder/Reading list#Top]]', '[[Ada|Ada Lovelace]]', '[[Plain]]'],
+      };
+
+      expect(FrontMatterParser.getPropertyValues(fm, 'up')).toEqual([
+        'Reading list',
+        'Ada Lovelace',
+        'Plain',
+      ]);
+    });
+  });
+
+  describe('stripWikilink', () => {
+    it('should leave text that is not a wikilink alone', () => {
+      expect(FrontMatterParser.stripWikilink('book')).toBe('book');
+      expect(FrontMatterParser.stripWikilink('[[unclosed')).toBe('[[unclosed');
+    });
+
+    it('should use the link target when the display text is blank', () => {
+      expect(FrontMatterParser.stripWikilink('[[a/b/Target| ]]')).toBe('Target');
+    });
+  });
 });

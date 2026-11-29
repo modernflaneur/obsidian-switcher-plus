@@ -15,6 +15,7 @@ import {
   OpenDefaultAppConfig,
   OpenInBackgroundConfig,
   PathDisplayFormat,
+  PropertyFilterConfig,
   QuickOpenConfig,
   RecentCommandDisplayOrder,
   RelationType,
@@ -72,6 +73,8 @@ export const NESTED_CONTROL_KEYS = [
   'matchPriorityAdjustments.isEnabled',
   'quickFilters.shouldResetActiveFacets',
   'quickOpen.isEnabled',
+  'propertyFilter.isEnabled',
+  'propertyFilter.defaultProperty',
   'insertLinkInEditor.useBasenameAsAlias',
   'insertLinkInEditor.useHeadingAsAlias',
   'renderMarkdownContentInSuggestions.isEnabled',
@@ -132,6 +135,11 @@ export class SwitcherPlusSettings {
       vaultListCommand: 'vault ',
       relatedItemsListCommand: '~',
       relatedItemsListActiveEditorCommand: '^ ',
+      propertyListCommand: '=',
+      propertyFilter: {
+        isEnabled: false,
+        defaultProperty: 'type',
+      },
       shouldSearchHeadings: true,
       strictHeadingsOnly: false,
       searchAllHeadings: [1, 2, 3, 4, 5, 6],
@@ -783,6 +791,26 @@ export class SwitcherPlusSettings {
     this.data.insertLinkInEditor = value;
   }
 
+  get propertyListCommand(): string {
+    return this.data.propertyListCommand;
+  }
+
+  set propertyListCommand(value: string) {
+    this.data.propertyListCommand = value;
+  }
+
+  get propertyListPlaceholderText(): string {
+    return SwitcherPlusSettings.defaults.propertyListCommand;
+  }
+
+  get propertyFilter(): PropertyFilterConfig {
+    return this.data.propertyFilter;
+  }
+
+  set propertyFilter(value: PropertyFilterConfig) {
+    this.data.propertyFilter = value;
+  }
+
   get removeDefaultTabBinding(): boolean {
     return this.data.removeDefaultTabBinding;
   }
@@ -1023,6 +1051,7 @@ export class SwitcherPlusSettings {
         'quickFilters',
         'mobileLauncher',
         'enabledSymbolTypes',
+        'propertyFilter',
       ];
 
       const deepMerge = (key: keyof T) => {

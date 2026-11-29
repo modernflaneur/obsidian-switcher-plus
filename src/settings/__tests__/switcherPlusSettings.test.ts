@@ -59,6 +59,8 @@ function getDefaultSettingsData(): SettingsData {
     vaultListCommand: 'vault ',
     relatedItemsListCommand: '~',
     relatedItemsListActiveEditorCommand: '^ ',
+    propertyListCommand: '=',
+    propertyFilter: { isEnabled: false, defaultProperty: 'type' },
     shouldSearchHeadings: true,
     strictHeadingsOnly: false,
     searchAllHeadings: [1, 2, 3, 4, 5, 6],
@@ -254,6 +256,8 @@ function getTransientSettingsData(): SettingsData {
     selectNearestHeading: chance.bool(),
     relatedItemsListCommand: chance.word(),
     relatedItemsListActiveEditorCommand: chance.word(),
+    propertyListCommand: chance.word(),
+    propertyFilter: { isEnabled: chance.bool(), defaultProperty: chance.word() },
     excludeLinkSubTypes: LinkType.Block,
     includeSidePanelViewTypes: [
       chance.word(),
@@ -435,6 +439,7 @@ describe('SwitcherPlusSettings', () => {
     expect(sut.bookmarksListPlaceholderText).toBe(defaults.bookmarksListCommand);
     expect(sut.commandListPlaceholderText).toBe(defaults.commandListCommand);
     expect(sut.relatedItemsListPlaceholderText).toBe(defaults.relatedItemsListCommand);
+    expect(sut.propertyListPlaceholderText).toBe(defaults.propertyListCommand);
   });
 
   it('should save modified settings', async () => {

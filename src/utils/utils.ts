@@ -375,6 +375,9 @@ export function generateMarkdownLink(
       case SuggestionType.Alias:
         alias = sugg.alias;
         break;
+      case SuggestionType.PropertyList:
+        alias = sugg.alias ?? null;
+        break;
       case SuggestionType.Bookmark: {
         const { item } = sugg;
         if (item.type === 'file' && item.title) {
@@ -472,6 +475,7 @@ export function getDestinationFileForSuggestion(sugg: AnySuggestion): TFile | nu
     SuggestionType.RelatedItemsList,
     SuggestionType.EditorList,
     SuggestionType.File,
+    SuggestionType.PropertyList,
   ];
 
   if (fileSuggTypes.includes(sugg?.type)) {
