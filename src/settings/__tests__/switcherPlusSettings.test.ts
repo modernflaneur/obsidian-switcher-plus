@@ -21,6 +21,7 @@ import {
   InstalledPlugin,
   QuickSwitcherPluginInstance,
   InternalPlugins,
+  DataAdapter,
 } from 'obsidian';
 import { mock, mockClear, MockProxy, mockReset } from 'jest-mock-extended';
 import { merge } from 'ts-deepmerge';
@@ -722,6 +723,104 @@ describe('SwitcherPlusSettings', () => {
     expect(mockPlugin.loadData).toHaveBeenCalled();
 
     transformDataFileSpy.mockRestore();
+  });
+
+  describe('copySettingsFromOriginalPlugin', () => {
+    const originalPath = '.obsidian/plugins/darlal-switcher-plus/data.json';
+    let forkPlugin: MockProxy<SwitcherPlusPlugin>;
+    let vault: App['vault'];
+    let adapter: MockProxy<DataAdapter>;
+
+    beforeEach(() => {
+      adapter = mock<DataAdapter>();
+      vault = mock<App['vault']>({ configDir: '.obsidian', adapter });
+      forkPlugin = mock<SwitcherPlusPlugin>({
+        app: mock<App>({ vault }),
+        manifest: { id: 'switcher-plus-brainforest' },
+      });
+    });
+
+    it('should copy the original data.json when the fork has no settings', async () => {
+      const data = { version: '2.0.0', editorListCommand: 'e ' };
+      forkPlugin.loadData.mockResolvedValueOnce(null);
+      adapter.exists.mockResolvedValueOnce(true);
+      adapter.read.mockResolvedValueOnce(JSON.stringify(data));
+
+      const result =
+        await SwitcherPlusSettings.copySettingsFromOriginalPlugin(forkPlugin);
+
+      expect(result).toBe(true);
+      expect(adapter.exists).toHaveBeenCalledWith(originalPath);
+      expect(adapter.read).toHaveBeenCalledWith(originalPath);
+      expect(forkPlugin.saveData).toHaveBeenCalledWith(data);
+    });
+
+    it('should not copy when the fork already has settings', async () => {
+      forkPlugin.loadData.mockResolvedValueOnce({ version: '2.0.0' });
+
+      const result =
+        await SwitcherPlusSettings.copySettingsFromOriginalPlugin(forkPlugin);
+
+      expect(result).toBe(false);
+      expect(adapter.exists).not.toHaveBeenCalled();
+      expect(forkPlugin.saveData).not.toHaveBeenCalled();
+    });
+
+    it('should not copy when running under the original plugin id', async () => {
+      const upstream = mock<SwitcherPlusPlugin>({
+        app: mock<App>({ vault }),
+        manifest: { id: 'darlal-switcher-plus' },
+      });
+      upstream.loadData.mockResolvedValueOnce(null);
+
+      const result = await SwitcherPlusSettings.copySettingsFromOriginalPlugin(upstream);
+
+      expect(result).toBe(false);
+      expect(adapter.exists).not.toHaveBeenCalled();
+    });
+
+    it('should not copy when the original plugin has no data.json', async () => {
+      forkPlugin.loadData.mockResolvedValueOnce(null);
+      adapter.exists.mockResolvedValueOnce(false);
+
+      const result =
+        await SwitcherPlusSettings.copySettingsFromOriginalPlugin(forkPlugin);
+
+      expect(result).toBe(false);
+      expect(adapter.read).not.toHaveBeenCalled();
+    });
+
+    it('should not copy a data.json that is not an object', async () => {
+      forkPlugin.loadData.mockResolvedValueOnce(null);
+      adapter.exists.mockResolvedValueOnce(true);
+      adapter.read.mockResolvedValueOnce('[1,2]');
+
+      const result =
+        await SwitcherPlusSettings.copySettingsFromOriginalPlugin(forkPlugin);
+
+      expect(result).toBe(false);
+      expect(forkPlugin.saveData).not.toHaveBeenCalled();
+    });
+
+    it('should log and carry on when the original data.json cannot be read', async () => {
+      const logErrorSpy = jest.spyOn(Utils, 'logError').mockReturnValueOnce();
+      forkPlugin.loadData.mockResolvedValueOnce(null);
+      adapter.exists.mockResolvedValueOnce(true);
+      adapter.read.mockResolvedValueOnce('{not json');
+
+      const result =
+        await SwitcherPlusSettings.copySettingsFromOriginalPlugin(forkPlugin);
+
+      expect(result).toBe(false);
+      expect(logErrorSpy).toHaveBeenCalled();
+      logErrorSpy.mockRestore();
+    });
+
+    it('should do nothing without a plugin', async () => {
+      await expect(
+        SwitcherPlusSettings.copySettingsFromOriginalPlugin(null),
+      ).resolves.toBe(false);
+    });
   });
 
   test('data object versions should match', () => {

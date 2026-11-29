@@ -1,6 +1,6 @@
 import { getSystemSwitcherInstance, logError } from 'src/utils';
 import type SwitcherPlusPlugin from 'src/main';
-import { Hotkey, QuickSwitcherOptions } from 'obsidian';
+import { Hotkey, normalizePath, QuickSwitcherOptions } from 'obsidian';
 import { getFacetMap } from './facetConstants';
 import { merge } from 'ts-deepmerge';
 import { WritableKeys } from 'ts-essentials';
@@ -26,6 +26,12 @@ import {
 } from 'src/types';
 
 type Indexable = Record<string, unknown>;
+
+/**
+ * Plugin id of the upstream Quick Switcher++ release. The Brainforest fork runs under
+ * its own id, so on its first load it copies the upstream settings from this folder.
+ */
+export const ORIGINAL_PLUGIN_ID = 'darlal-switcher-plus';
 
 function isIndexable(value: unknown): value is Indexable {
   return value !== null && typeof value === 'object';
@@ -998,6 +1004,7 @@ export class SwitcherPlusSettings {
   }
 
   async updateDataAndLoadSettings(): Promise<void> {
+    await SwitcherPlusSettings.copySettingsFromOriginalPlugin(this.plugin);
     await SwitcherPlusSettings.transformDataFile(
       this.plugin,
       SwitcherPlusSettings.defaults,
@@ -1143,6 +1150,45 @@ export class SwitcherPlusSettings {
 
     // Return the value of the corresponding render setting
     return renderMarkdownContentInSuggestions[renderSettingKey];
+  }
+
+  /**
+   * Fork only. When this plugin has no saved settings yet, and it runs under an id other
+   * than the upstream one, copy the upstream plugin's data.json (if there is one) so a
+   * user switching from Quick Switcher++ to the fork keeps their settings. Reads through
+   * the vault adapter, so it works the same on desktop and mobile.
+   * @param  {SwitcherPlusPlugin} plugin
+   * @returns Promise<boolean> true if settings were copied
+   */
+  static async copySettingsFromOriginalPlugin(
+    plugin: SwitcherPlusPlugin,
+  ): Promise<boolean> {
+    let isCopied = false;
+
+    try {
+      const savedData: unknown = await plugin?.loadData();
+      const ownId = plugin?.manifest?.id;
+
+      if (savedData == null && ownId && ownId !== ORIGINAL_PLUGIN_ID) {
+        const { vault } = plugin.app;
+        const path = normalizePath(
+          `${vault.configDir}/plugins/${ORIGINAL_PLUGIN_ID}/data.json`,
+        );
+
+        if (await vault.adapter.exists(path)) {
+          const data: unknown = JSON.parse(await vault.adapter.read(path));
+
+          if (isIndexable(data) && !Array.isArray(data)) {
+            await plugin.saveData(data);
+            isCopied = true;
+          }
+        }
+      }
+    } catch (error) {
+      logError('Error copying settings from the original Quick Switcher++ plugin', error);
+    }
+
+    return isCopied;
   }
 
   static async transformDataFile(
