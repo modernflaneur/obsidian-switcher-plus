@@ -774,6 +774,20 @@ describe('SwitcherPlusSettings', () => {
       expect(forkPlugin.saveData).toHaveBeenCalledWith(data);
     });
 
+    it('should not overwrite settings that arrive while the original is being read', async () => {
+      forkPlugin.loadData
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({ version: '2.0.0', editorListCommand: 'mine ' });
+      adapter.exists.mockResolvedValueOnce(true);
+      adapter.read.mockResolvedValueOnce(JSON.stringify({ version: '2.0.0' }));
+
+      const result =
+        await SwitcherPlusSettings.copySettingsFromOriginalPlugin(forkPlugin);
+
+      expect(result).toBe(false);
+      expect(forkPlugin.saveData).not.toHaveBeenCalled();
+    });
+
     it('should not copy when the fork already has settings', async () => {
       forkPlugin.loadData.mockResolvedValueOnce({ version: '2.0.0' });
 

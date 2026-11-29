@@ -46,8 +46,9 @@ export interface SwitcherPlusApi {
   /**
    * Opens the switcher, optionally in a mode and with text already typed. For
    * example `open({ text: '=book ' })` opens property filter mode on books (when that
-   * mode is switched on).
-   * @returns false when the switcher can't be opened
+   * mode is switched on). With a mode and text, the text follows the mode's trigger:
+   * `open({ mode: 'PropertyList', text: 'book' })` types `=book`.
+   * @returns false when the switcher can't be opened, or the mode is switched off
    */
   open(options?: { mode?: SwitcherPlusModeName; text?: string }): boolean;
 }
@@ -72,11 +73,23 @@ export function createSwitcherPlusApi(plugin: SwitcherPlusPlugin): SwitcherPlusA
         return false;
       }
 
+      // A mode that is switched off in settings can't be opened, as from the palette.
+      const def = plugin.commandDefinitions?.find((d) => d.mode === mode);
+      if (def?.isEnabled && !def.isEnabled()) {
+        return false;
+      }
+
       const isOpened = SwitcherPlusModal.createAndOpen(plugin.app, plugin, mode);
       const inputEl = plugin.activeModal?.inputEl;
 
       if (isOpened && inputEl && options.text !== undefined) {
-        inputEl.value = options.text;
+        // The text follows the mode's trigger, so `open({ mode: 'PropertyList',
+        // text: 'book' })` searches that mode instead of replacing the trigger.
+        const trigger =
+          mode === Mode.Standard ? '' : (def?.parserCommand.getCommandStr() ?? '');
+        inputEl.value = options.text.startsWith(trigger)
+          ? options.text
+          : trigger + options.text;
         inputEl.dispatchEvent(new Event('input'));
       }
 

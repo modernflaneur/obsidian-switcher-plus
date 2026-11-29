@@ -1,6 +1,7 @@
 import { Chance } from 'chance';
 import { SwitcherPlusSettings } from 'src/settings';
 import { getCommandDefinitions } from '../commandDefinitions';
+import { Mode } from 'src/types';
 
 const chance = new Chance();
 
@@ -92,6 +93,21 @@ describe('getCommandDefinitions', () => {
 
     config.propertyFilter.isEnabled = true;
     expect(def.parserCommand.getCommandStr()).toBe('=');
+  });
+
+  it('should report property filter mode as off until it is switched on', () => {
+    const defs = getCommandDefinitions(config);
+    const property = defs.find(({ mode }) => mode === Mode.PropertyList);
+
+    config.propertyFilter.isEnabled = false;
+    expect(property.isEnabled()).toBe(false);
+    config.propertyFilter.isEnabled = true;
+    expect(property.isEnabled()).toBe(true);
+
+    // Every upstream mode is always on.
+    expect(
+      defs.filter((d) => d !== property).every((d) => d.isEnabled === undefined),
+    ).toBe(true);
   });
 
   it('should give Standard mode no trigger', () => {

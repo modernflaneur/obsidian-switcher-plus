@@ -33,7 +33,8 @@ export class RibbonIconManager {
     plugin.options.enabledRibbonCommands.forEach((command) => {
       const data = commandDataByMode[Mode[command]];
 
-      if (data) {
+      // Fork: a mode that is switched off gets no ribbon icon.
+      if (data && (!data.isEnabled || data.isEnabled())) {
         const iconEl = plugin.addRibbonIcon(data.iconId, data.commandName, () => {
           SwitcherPlusModal.createAndOpen(plugin.app, plugin, data.mode);
         });

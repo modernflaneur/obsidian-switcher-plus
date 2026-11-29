@@ -115,6 +115,7 @@ export class HeadingsHandler extends Handler<SupportedSuggestionTypes> {
       this.renderHeadingBreadcrumbs(contentEl, item, file);
       this.renderPath(contentEl, file);
       this.renderTags(contentEl, file);
+      this.renderFileIcon(parentEl, file);
 
       // render the flair icons
       const flairContainerEl = this.createFlairContainer(parentEl);

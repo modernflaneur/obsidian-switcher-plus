@@ -1285,7 +1285,11 @@ export class SwitcherPlusSettings {
         if (await vault.adapter.exists(path)) {
           const data: unknown = JSON.parse(await vault.adapter.read(path));
 
-          if (isIndexable(data) && !Array.isArray(data)) {
+          // The read above takes a moment, and Sync may deliver this plugin's own
+          // settings meanwhile. Look again just before writing, never overwrite them.
+          const isStillEmpty = (await plugin.loadData()) == null;
+
+          if (isStillEmpty && isIndexable(data) && !Array.isArray(data)) {
             await plugin.saveData(data);
             isCopied = true;
           }

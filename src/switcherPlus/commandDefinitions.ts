@@ -108,6 +108,14 @@ export interface CommandDefinition {
   mode: Mode;
 
   /**
+   * Fork: false while the mode is switched off in settings. A disabled mode gets no
+   * command in the palette and can't be opened from the ribbon or the API, so it
+   * can't put its trigger into the input. Read when used, not when registered.
+   * Absent means always on (every upstream mode).
+   */
+  isEnabled?: () => boolean;
+
+  /**
    * The constructor for the {@link Handler} class that manages the logic for this command's mode.
    */
   handlerClass: HandlerConstructor;
@@ -295,6 +303,7 @@ export function getCommandDefinitions(config: SwitcherPlusSettings): CommandDefi
       commandId: 'switcher-plus:open-property-filter',
       commandName: 'Open in Property Filter Mode',
       mode: Mode.PropertyList,
+      isEnabled: () => config.propertyFilter.isEnabled,
       iconId: 'lucide-list-filter',
       handlerClass: PropertyListHandler,
       ownSuggestionTypes: [SuggestionType.PropertyList],

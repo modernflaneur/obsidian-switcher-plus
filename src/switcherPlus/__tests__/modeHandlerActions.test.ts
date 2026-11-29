@@ -202,6 +202,41 @@ describe('ModeHandler action rows', () => {
     });
   });
 
+  it('should leave archived notes out of Headings mode results, and out of no other mode', () => {
+    settings.archive.folders = ['x/Archive'];
+    const kept = makeFile('Kept');
+    kept.path = 'Kept.md';
+    const archived = makeFile('Old');
+    archived.path = 'x/Archive/Old.md';
+    const rows = [makeFileSuggestion(kept), makeFileSuggestion(archived)];
+    const chooser = mock<Chooser<AnySuggestion>>();
+    const headingsSpy = jest
+      .spyOn(HeadingsHandler.prototype, 'getSuggestions')
+      .mockReturnValue(rows);
+
+    sut.getSuggestions(
+      inputFor('#x', Mode.HeadingsList, 'x'),
+      chooser,
+      mock<SwitcherPlus>(),
+    );
+
+    expect(chooser.setSuggestions.mock.calls.at(-1)[0]).toEqual([rows[0]]);
+
+    // Editor mode lists what is open, so an archived note stays.
+    const editorSpy = jest
+      .spyOn(HandlerRegistry.getInstance().getHandler(Mode.EditorList), 'getSuggestions')
+      .mockReturnValue(rows);
+    sut.getSuggestions(
+      inputFor('edt ', Mode.EditorList, ''),
+      chooser,
+      mock<SwitcherPlus>(),
+    );
+    expect(chooser.setSuggestions.mock.calls.at(-1)[0]).toEqual(rows);
+
+    headingsSpy.mockRestore();
+    editorSpy.mockRestore();
+  });
+
   describe('getRecentGroupedSuggestions', () => {
     it('should give nothing while the setting is off, in other modes, or with text', () => {
       expect(sut.getRecentGroupedSuggestions('')).toBeNull();

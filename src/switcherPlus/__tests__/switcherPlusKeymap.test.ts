@@ -18,6 +18,7 @@ import {
   KeymapEventListener,
   MarkdownView,
   Modifier,
+  Notice,
   Scope,
   View,
   Workspace,
@@ -1262,6 +1263,33 @@ describe('SwitcherPlusKeymap', () => {
 
       handler();
       expect(ArchiveFilter.sessionIncludeArchived).toBe(false);
+    });
+
+    it('should say archived notes are always shown, and not switch, when the setting includes them', () => {
+      const scope = mock<Scope>({ keys: [] });
+      const inputEl = mock<HTMLInputElement>();
+      const modal = mock<SwitcherPlus>({ modalEl: mockModalEl, inputEl });
+      const sut = new SwitcherPlusKeymap(mockApp, scope, mockChooser, modal, mockConfig);
+      const noticeMock = jest.mocked(Notice);
+      noticeMock.mockClear();
+
+      sut.registerArchiveToggleBinding(
+        scope,
+        mock<SwitcherPlusSettings>({
+          archive: { folders: ['x/Archive'], propertyValue: '', includeArchived: true },
+        }),
+      );
+
+      const call = scope.register.mock.calls.find(
+        ([mods, key]) => key === 'a' && (mods as string[]).includes('Shift'),
+      );
+
+      expect((call[2] as () => boolean)()).toBe(false);
+      expect(ArchiveFilter.sessionIncludeArchived).toBe(false);
+      expect(noticeMock).toHaveBeenCalledWith(
+        expect.stringContaining('always shown'),
+        1500,
+      );
     });
   });
 

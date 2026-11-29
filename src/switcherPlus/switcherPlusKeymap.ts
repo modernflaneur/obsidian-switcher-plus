@@ -401,6 +401,12 @@ export class SwitcherPlusKeymap {
   registerArchiveToggleBinding(scope: Scope, config: SwitcherPlusSettings): void {
     if (config.archive && ArchiveFilter.isConfigured(config)) {
       scope.register(['Mod', 'Shift'], 'a', () => {
+        // With the setting on, archived notes always show, so the switch can't hide them.
+        if (config.archive.includeArchived) {
+          new Notice('Archived notes are always shown (see the settings)', 1500);
+          return false;
+        }
+
         const isIncluded = ArchiveFilter.toggleSession();
         new Notice(isIncluded ? 'Archived notes shown' : 'Archived notes hidden', 1500);
         this.refreshSuggestions();

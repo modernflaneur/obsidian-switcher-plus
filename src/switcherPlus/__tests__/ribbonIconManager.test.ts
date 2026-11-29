@@ -46,6 +46,22 @@ describe('RibbonIconManager', () => {
       expect(mockPlugin.addRibbonIcon).toHaveBeenCalledTimes(2);
     });
 
+    it('should leave out the icon of a mode that is switched off', () => {
+      const definitions = getCommandDefinitions(settings);
+      settings.enabledRibbonCommands = ['HeadingsList', 'PropertyList'];
+      settings.propertyFilter.isEnabled = false;
+
+      RibbonIconManager.registerRibbonIcons(mockPlugin, definitions);
+      expect(mockPlugin.addRibbonIcon).toHaveBeenCalledTimes(1);
+
+      mockPlugin.addRibbonIcon.mockClear();
+      settings.propertyFilter.isEnabled = true;
+      RibbonIconManager.registerRibbonIcons(mockPlugin, definitions);
+      expect(mockPlugin.addRibbonIcon).toHaveBeenCalledTimes(2);
+
+      settings.propertyFilter.isEnabled = false;
+    });
+
     it('should register each ribbon icon with correct iconId and commandName from the matching definition', () => {
       const definitions = getCommandDefinitions(settings);
       settings.enabledRibbonCommands = ['HeadingsList', 'SymbolList'];

@@ -55,7 +55,7 @@ describe('RecentGroups', () => {
       mockApp = mock<App>({ vault: mockVault, metadataCache: mockMetadataCache });
       settings = {
         recentGroups: { isEnabled: true },
-        maxRecentFileSuggestionsOnInit: 0,
+        maxRecentFileSuggestionsOnInit: 25,
         excludeFolders: [],
         excludeObsidianIgnoredFiles: true,
         archive: { folders: ['x/Archive'], propertyValue: '', includeArchived: false },
@@ -110,6 +110,20 @@ describe('RecentGroups', () => {
       expect(
         RecentGroups.getSuggestions(mockApp, settings, now).map((s) => s.file),
       ).toEqual([kept]);
+    });
+
+    it('should show no notes when the limit is zero, as the ungrouped list does', () => {
+      settings.maxRecentFileSuggestionsOnInit = 0;
+      mockVault.getFiles.mockReturnValue([makeFile('a.md', now)]);
+
+      expect(RecentGroups.getSuggestions(mockApp, settings, now)).toEqual([]);
+    });
+
+    it('should not limit the list when the limit is missing', () => {
+      settings.maxRecentFileSuggestionsOnInit = undefined;
+      mockVault.getFiles.mockReturnValue([makeFile('a.md', now), makeFile('b.md', now)]);
+
+      expect(RecentGroups.getSuggestions(mockApp, settings, now)).toHaveLength(2);
     });
 
     it('should use the current time by default', () => {

@@ -154,6 +154,22 @@ describe('PreviewPane', () => {
       expect(() => sut.bindChooser(null)).not.toThrow();
     });
 
+    it('should leave the chooser alone while the pane is off or on a phone', () => {
+      const originalSelect = setSelectedItem;
+      const originalSet = setSuggestions;
+
+      Platform.isPhone = true;
+      sut.bindChooser(chooser);
+      Platform.isPhone = false;
+
+      settings.previewPane.isEnabled = false;
+      sut.bindChooser(chooser);
+      settings.previewPane.isEnabled = true;
+
+      expect(chooser.setSelectedItem).toBe(originalSelect);
+      expect(chooser.setSuggestions).toBe(originalSet);
+    });
+
     it('should follow the highlighted item once attached', () => {
       sut.bindChooser(chooser);
       const evt = mock<KeyboardEvent>();

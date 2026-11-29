@@ -84,6 +84,26 @@ describe('CommandRegistrar', () => {
       expect(createAndOpenSpy).not.toHaveBeenCalled();
     });
 
+    it('should not offer or run a command whose mode is switched off, and follow the switch', () => {
+      let isOn = false;
+      const def = makeDefinition({ mode: Mode.PropertyList, isEnabled: () => isOn });
+
+      CommandRegistrar.registerCommands(mockPlugin, [def]);
+
+      const check = mockPlugin.addCommand.mock.calls[0][0].checkCallback as (
+        checking: boolean,
+      ) => boolean;
+
+      expect(check(true)).toBe(false);
+      expect(check(false)).toBe(false);
+      expect(createAndOpenSpy).not.toHaveBeenCalled();
+
+      isOn = true;
+      expect(check(true)).toBe(true);
+      expect(check(false)).toBe(true);
+      expect(createAndOpenSpy).toHaveBeenCalledTimes(1);
+    });
+
     it('should call SwitcherPlusModal.createAndOpen with correct arguments when checkCallback is called with checking=false', () => {
       const def = makeDefinition({ mode: Mode.EditorList });
 

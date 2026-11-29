@@ -730,6 +730,22 @@ describe('headingsHandler', () => {
       createFlairContainerSpy.mockRestore();
     });
 
+    it('should show the note icon on the row', () => {
+      jest.spyOn(Handler.prototype, 'renderHeadingBreadcrumbs').mockReturnValueOnce();
+      jest.spyOn(Handler.prototype, 'renderTags').mockReturnValueOnce();
+      jest.spyOn(Handler.prototype, 'renderPath').mockReturnValueOnce();
+      const renderFileIconSpy = jest
+        .spyOn(sut, 'renderFileIcon')
+        .mockReturnValueOnce(null);
+      const mockParentEl = mock<HTMLElement>();
+      mockParentEl.createDiv.mockReturnValue(mock<HTMLDivElement>());
+
+      sut.renderSuggestion(headingSugg, mockParentEl);
+
+      expect(renderFileIconSpy).toHaveBeenCalledWith(mockParentEl, headingSugg.file);
+      renderFileIconSpy.mockRestore();
+    });
+
     test('with HeadingCache, it should render a suggestion with match offsets', () => {
       const mockRenderResults = jest.mocked<typeof renderResults>(renderResults);
       mockRenderResults.mockClear();

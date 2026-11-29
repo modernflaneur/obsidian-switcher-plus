@@ -77,7 +77,7 @@ export class RecentGroups {
           !ArchiveFilter.shouldHide(app, settings, file),
       )
       .sort((a, b) => RecentGroups.mtime(b) - RecentGroups.mtime(a))
-      .slice(0, limit > 0 ? limit : undefined);
+      .slice(0, Number.isFinite(limit) ? Math.max(0, limit) : undefined);
 
     let lastLabel: string = null;
     return files.map((file) => {

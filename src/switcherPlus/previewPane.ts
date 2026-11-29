@@ -57,11 +57,12 @@ export class PreviewPane {
 
   /**
    * Wraps the chooser so the pane follows the highlighted result, whether it moves by
-   * keyboard, mouse, or because the list was replaced.
+   * keyboard, mouse, or because the list was replaced. Left alone while the pane is
+   * off or on a phone, so the switcher's own chooser is untouched then.
    * @param  {Chooser<AnySuggestion>} chooser
    */
   bindChooser(chooser: Chooser<AnySuggestion>): void {
-    if (!chooser) {
+    if (!chooser || !this.isEnabled) {
       return;
     }
 

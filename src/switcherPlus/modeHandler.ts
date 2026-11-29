@@ -423,7 +423,12 @@ export class ModeHandler implements ModeDispatcher {
     const suggestions = this.handlerRegistry.getHandler(mode).getSuggestions(inputInfo);
 
     const setSuggestions = (results: AnySuggestion[]) => {
-      const suggs = this.insertActionSuggestions(results, inputInfo);
+      // Fork: Headings mode lists notes from the whole vault, so it leaves out
+      // archived notes as Standard mode does. The other modes list what the user
+      // picked (open editors, bookmarks, one note's symbols), so they keep it all.
+      const visible =
+        mode === Mode.HeadingsList ? this.filterArchivedSuggestions(results) : results;
+      const suggs = this.insertActionSuggestions(visible, inputInfo);
 
       if (suggs?.length) {
         chooser.setSuggestions(suggs);

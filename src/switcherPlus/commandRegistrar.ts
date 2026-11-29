@@ -26,6 +26,11 @@ export class CommandRegistrar {
         name: def.commandName,
         icon: def.iconId,
         checkCallback: (checking) => {
+          // Fork: a mode that is switched off is not offered, and can't run.
+          if (def.isEnabled && !def.isEnabled()) {
+            return false;
+          }
+
           if (checking) {
             return true;
           }
