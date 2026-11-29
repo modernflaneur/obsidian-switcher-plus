@@ -428,6 +428,11 @@ export class GeneralSettingsTabSection extends SettingsTabSection {
         control: { type: 'toggle', key: 'onOpenPreferNewTab' },
       },
       {
+        name: 'Show a preview of the highlighted note',
+        desc: 'When enabled, a pane beside the results shows the highlighted note: its name, folder, when it was edited and the start of its text. Not shown on phones.',
+        control: { type: 'toggle', key: 'previewPane.isEnabled' },
+      },
+      {
         name: 'Show indicator icons',
         desc: 'Display icons to indicate that an item is recent, bookmarked, etc..',
         control: { type: 'toggle', key: 'showOptionalIndicatorIcons' },

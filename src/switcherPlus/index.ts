@@ -10,3 +10,4 @@ export * from './commandDefinitions';
 export * from './commandRegistrar';
 export * from './ribbonIconManager';
 export * from './inputParser';
+export * from './previewPane';

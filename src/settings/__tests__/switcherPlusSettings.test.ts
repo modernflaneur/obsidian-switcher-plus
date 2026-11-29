@@ -62,6 +62,7 @@ function getDefaultSettingsData(): SettingsData {
     propertyListCommand: '=',
     propertyFilter: { isEnabled: false, defaultProperty: 'type' },
     propertyIcon: { isEnabled: false, property: 'icon' },
+    previewPane: { isEnabled: false },
     shouldSearchHeadings: true,
     strictHeadingsOnly: false,
     searchAllHeadings: [1, 2, 3, 4, 5, 6],
@@ -260,6 +261,7 @@ function getTransientSettingsData(): SettingsData {
     propertyListCommand: chance.word(),
     propertyFilter: { isEnabled: chance.bool(), defaultProperty: chance.word() },
     propertyIcon: { isEnabled: chance.bool(), property: chance.word() },
+    previewPane: { isEnabled: chance.bool() },
     excludeLinkSubTypes: LinkType.Block,
     includeSidePanelViewTypes: [
       chance.word(),

@@ -1,6 +1,7 @@
 import { SwitcherPlusKeymap } from './switcherPlusKeymap';
 import { getSystemSwitcherInstance, logError } from 'src/utils';
 import { ModeHandler } from './modeHandler';
+import { PreviewPane } from './previewPane';
 import SwitcherPlusPlugin from 'src/main';
 import { App, QuickSwitcherOptions } from 'obsidian';
 import {
@@ -34,6 +35,8 @@ export class SwitcherPlusModal {
         return this._exMode;
       }
 
+      readonly previewPane: PreviewPane;
+
       constructor(
         app: App,
         public plugin: SwitcherPlusPlugin,
@@ -50,6 +53,8 @@ export class SwitcherPlusModal {
           options,
         );
         this._exMode = new ModeHandler(app, options, exKeymap);
+        this.previewPane = new PreviewPane(app, options);
+        this.previewPane.bindChooser(this.chooser);
       }
 
       openInMode(sessionOpts: SessionOpts): void {
@@ -75,6 +80,7 @@ export class SwitcherPlusModal {
 
       onOpen(): void {
         this.exMode.onOpen();
+        this.previewPane.attach(this.modalEl);
 
         // This call hard codes this.inputEl to an empty string, and calls updateSuggestions()
         void super.onOpen();
@@ -83,6 +89,7 @@ export class SwitcherPlusModal {
       onClose() {
         super.onClose();
         this.exMode.onClose();
+        this.previewPane.detach();
 
         // On phones onClose runs after the close animation, by which time a newer modal
         // might already be the active one.

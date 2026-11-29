@@ -1,5 +1,10 @@
 import SwitcherPlusPlugin from 'src/main';
-import { SwitcherPlusModal, HandlerRegistry, ModeHandler } from 'src/switcherPlus';
+import {
+  SwitcherPlusModal,
+  HandlerRegistry,
+  ModeHandler,
+  PreviewPane,
+} from 'src/switcherPlus';
 import * as Utils from 'src/utils/utils';
 import { mock, mockClear, MockProxy } from 'jest-mock-extended';
 import { App, Chooser, QuickSwitcherPluginInstance, Scope } from 'obsidian';
@@ -350,6 +355,22 @@ describe('switcherPlus', () => {
 
       mhOnOpenSpy.mockReset();
       superOnOpenSpy.mockRestore();
+    });
+
+    test('onOpen() and onClose() should attach and detach the preview pane', () => {
+      const mhOnOpenSpy = jest.spyOn(ModeHandler.prototype, 'onOpen').mockReturnValue();
+      const attachSpy = jest.spyOn(PreviewPane.prototype, 'attach').mockReturnValue();
+      const detachSpy = jest.spyOn(PreviewPane.prototype, 'detach').mockReturnValue();
+
+      void sut.onOpen();
+      sut.onClose();
+
+      expect(attachSpy.mock.calls[0][0]).toBe(sut.modalEl);
+      expect(detachSpy).toHaveBeenCalled();
+
+      mhOnOpenSpy.mockRestore();
+      attachSpy.mockRestore();
+      detachSpy.mockRestore();
     });
 
     test('onClose() should forward to ModeHandler and call super.onClose()', () => {

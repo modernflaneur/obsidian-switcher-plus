@@ -289,3 +289,58 @@
 .suggestion-item .qsp-file-icon .suggestion-flair {
   color: inherit;
 }
+
+/* Fork: preview pane beside the results */
+.prompt.qsp-has-preview {
+  width: min(1100px, 95vw);
+  max-width: 95vw;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-auto-rows: auto;
+}
+
+.prompt.qsp-has-preview > * {
+  grid-column: 1 / -1;
+}
+
+.prompt.qsp-has-preview > .prompt-results {
+  grid-column: 1;
+  grid-row: 2;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.prompt.qsp-has-preview > .qsp-preview {
+  grid-column: 2;
+  grid-row: 2;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: var(--size-4-3) var(--size-4-4);
+  border-left: 1px solid var(--background-modifier-border);
+  font-size: var(--font-ui-small);
+}
+
+.qsp-preview-header {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+
+.qsp-preview-header .qsp-file-icon {
+  color: var(--qsp-file-icon-color, var(--text-muted));
+}
+
+.qsp-preview-title {
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-semibold);
+}
+
+.qsp-preview-meta,
+.qsp-preview-empty {
+  color: var(--text-muted);
+  margin-bottom: var(--size-4-2);
+}
+
+.qsp-preview-image {
+  max-width: 100%;
+}

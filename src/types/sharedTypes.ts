@@ -658,6 +658,14 @@ export type PropertyIconConfig = {
   property: string;
 };
 
+export type PreviewPaneConfig = {
+  /**
+   * Whether a pane beside the results shows the highlighted note. Off by default, and
+   * never shown on phones.
+   */
+  isEnabled: boolean;
+};
+
 export interface SettingsData {
   version: string;
   onOpenPreferNewTab: boolean;
@@ -685,6 +693,10 @@ export interface SettingsData {
    * Fork: configuration for icons read from a frontmatter property.
    */
   propertyIcon: PropertyIconConfig;
+  /**
+   * Fork: configuration for the preview pane beside the results.
+   */
+  previewPane: PreviewPaneConfig;
   shouldSearchHeadings: boolean;
   strictHeadingsOnly: boolean;
   searchAllHeadings: boolean | number[];
