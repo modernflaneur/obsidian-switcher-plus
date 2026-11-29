@@ -5,7 +5,6 @@ import { makeInputInfo, makeMockFolder } from '@fixtures';
 import { mock, MockProxy } from 'jest-mock-extended';
 import {
   App,
-  CachedMetadata,
   MetadataCache,
   prepareFuzzySearch,
   SearchResult,

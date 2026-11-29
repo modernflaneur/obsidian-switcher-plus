@@ -276,3 +276,16 @@
   white-space: pre-line;
 }
 
+
+/* Fork: icon before a result's title, from a frontmatter property or another plugin */
+.suggestion-item .qsp-file-icon {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  margin-inline-end: var(--size-4-2);
+  color: var(--qsp-file-icon-color, var(--text-muted));
+}
+
+.suggestion-item .qsp-file-icon .suggestion-flair {
+  color: inherit;
+}

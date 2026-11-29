@@ -646,6 +646,18 @@ export type PropertyFilterConfig = {
   defaultProperty: string;
 };
 
+export type PropertyIconConfig = {
+  /**
+   * Whether result rows show an icon read from a frontmatter property. Off by default.
+   */
+  isEnabled: boolean;
+  /**
+   * The frontmatter property holding the icon: a Lucide icon name such as `book-open`,
+   * or an emoji.
+   */
+  property: string;
+};
+
 export interface SettingsData {
   version: string;
   onOpenPreferNewTab: boolean;
@@ -669,6 +681,10 @@ export interface SettingsData {
    * Fork: configuration for property filter mode.
    */
   propertyFilter: PropertyFilterConfig;
+  /**
+   * Fork: configuration for icons read from a frontmatter property.
+   */
+  propertyIcon: PropertyIconConfig;
   shouldSearchHeadings: boolean;
   strictHeadingsOnly: boolean;
   searchAllHeadings: boolean | number[];

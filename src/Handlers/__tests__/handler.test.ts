@@ -2546,6 +2546,37 @@ describe('Handler', () => {
     });
   });
 
+  describe('renderFileIcon', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('should render the icon found for the file', () => {
+      const file = new TFile();
+      const parentEl = mock<HTMLElement>();
+      const iconEl = mock<HTMLElement>();
+      const spec = { icon: 'book' };
+      const getIconSpy = jest
+        .spyOn(Utils.SuggestionIcons, 'getIconForFile')
+        .mockReturnValueOnce(spec);
+      const renderSpy = jest
+        .spyOn(Utils.SuggestionIcons, 'renderIcon')
+        .mockReturnValueOnce(iconEl);
+
+      expect(sut.renderFileIcon(parentEl, file)).toBe(iconEl);
+      expect(getIconSpy).toHaveBeenCalledWith(mockApp, mockSettings, file);
+      expect(renderSpy).toHaveBeenCalledWith(parentEl, spec);
+    });
+
+    it('should render nothing when the file has no icon', () => {
+      jest.spyOn(Utils.SuggestionIcons, 'getIconForFile').mockReturnValueOnce(null);
+      const renderSpy = jest.spyOn(Utils.SuggestionIcons, 'renderIcon');
+
+      expect(sut.renderFileIcon(mock<HTMLElement>(), new TFile())).toBeNull();
+      expect(renderSpy).not.toHaveBeenCalled();
+    });
+  });
+
   describe('renderAsFileInfoPanel', () => {
     const mockFile = new TFile();
     const parentElStyles = [chance.word()];

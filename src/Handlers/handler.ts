@@ -58,6 +58,7 @@ import {
   notifyError,
   filenameFromPath,
   folderPathFromPath,
+  SuggestionIcons,
 } from 'src/utils';
 
 export abstract class Handler<T extends AnySuggestion> {
@@ -1187,8 +1188,21 @@ export abstract class Handler<T extends AnySuggestion> {
     const contentEl = this.renderContent(parentEl, primaryString, primaryMatch);
     this.renderPath(contentEl, file, excludeOptionalFilename, pathMatch, !!pathMatch);
     this.renderTags(contentEl, file);
+    this.renderFileIcon(parentEl, file);
 
     return contentEl;
+  }
+
+  /**
+   * Fork: shows the note's icon, from a resolver registered by another plugin or from
+   * the icon property setting, before the title. Does nothing when there is no icon.
+   * @param  {HTMLElement} parentEl the suggestion container element
+   * @param  {TFile} file
+   * @returns HTMLElement the icon element, or null
+   */
+  renderFileIcon(parentEl: HTMLElement, file: TFile): HTMLElement {
+    const spec = SuggestionIcons.getIconForFile(this.app, this.settings, file);
+    return spec ? SuggestionIcons.renderIcon(parentEl, spec) : null;
   }
 
   /**

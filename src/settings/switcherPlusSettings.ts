@@ -16,6 +16,7 @@ import {
   OpenInBackgroundConfig,
   PathDisplayFormat,
   PropertyFilterConfig,
+  PropertyIconConfig,
   QuickOpenConfig,
   RecentCommandDisplayOrder,
   RelationType,
@@ -75,6 +76,8 @@ export const NESTED_CONTROL_KEYS = [
   'quickOpen.isEnabled',
   'propertyFilter.isEnabled',
   'propertyFilter.defaultProperty',
+  'propertyIcon.isEnabled',
+  'propertyIcon.property',
   'insertLinkInEditor.useBasenameAsAlias',
   'insertLinkInEditor.useHeadingAsAlias',
   'renderMarkdownContentInSuggestions.isEnabled',
@@ -139,6 +142,10 @@ export class SwitcherPlusSettings {
       propertyFilter: {
         isEnabled: false,
         defaultProperty: 'type',
+      },
+      propertyIcon: {
+        isEnabled: false,
+        property: 'icon',
       },
       shouldSearchHeadings: true,
       strictHeadingsOnly: false,
@@ -811,6 +818,14 @@ export class SwitcherPlusSettings {
     this.data.propertyFilter = value;
   }
 
+  get propertyIcon(): PropertyIconConfig {
+    return this.data.propertyIcon;
+  }
+
+  set propertyIcon(value: PropertyIconConfig) {
+    this.data.propertyIcon = value;
+  }
+
   get removeDefaultTabBinding(): boolean {
     return this.data.removeDefaultTabBinding;
   }
@@ -1052,6 +1067,7 @@ export class SwitcherPlusSettings {
         'mobileLauncher',
         'enabledSymbolTypes',
         'propertyFilter',
+        'propertyIcon',
       ];
 
       const deepMerge = (key: keyof T) => {

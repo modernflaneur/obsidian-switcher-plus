@@ -691,4 +691,29 @@ describe('generalSettingsTabSection', () => {
       expect(validate('draft')).toEqual(expect.stringContaining('draft'));
     });
   });
+
+  describe('icons from a property', () => {
+    it('should define the icon property toggle and show the property row only when on', () => {
+      const config = new SwitcherPlusSettings(null);
+      const section = new GeneralSettingsTabSection(
+        mock<App>(),
+        mock<SwitcherPlusSettingTab>({
+          plugin: mock<SwitcherPlusPlugin>({
+            commandDefinitions: getCommandDefinitions(config),
+          }),
+        }),
+        config,
+      );
+      const definitions = section.getSettingDefinitions();
+      const property = findSettingByKey(definitions, 'propertyIcon.property');
+
+      expect(findSettingByKey(definitions, 'propertyIcon.isEnabled').control.type).toBe(
+        'toggle',
+      );
+      expect((property.visible as () => boolean)()).toBe(false);
+
+      config.propertyIcon.isEnabled = true;
+      expect((property.visible as () => boolean)()).toBe(true);
+    });
+  });
 });

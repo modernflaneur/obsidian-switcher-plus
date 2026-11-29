@@ -14,6 +14,7 @@ import {
   Notice,
   normalizePath,
   setIcon,
+  getIcon,
   setTooltip,
   parseLinktext,
   parseYaml,
@@ -86,6 +87,7 @@ const mockNormalizePath = mockFn<typeof normalizePath>().mockImplementation(
 
 const mockRenderResults = mockFn<typeof renderResults>().mockImplementation(() => {});
 const mockSetIcon = mockFn<typeof setIcon>().mockImplementation(() => {});
+const mockGetIcon = mockFn<typeof getIcon>().mockReturnValue(null);
 const mockSetTooltip = mockFn<typeof setTooltip>().mockImplementation(() => {});
 const mockSortSearchResults = mockFn<typeof sortSearchResults>().mockImplementation(
   () => {},
@@ -134,6 +136,7 @@ export {
   mockDebounce as debounce,
   mockNormalizePath as normalizePath,
   mockSetIcon as setIcon,
+  mockGetIcon as getIcon,
   mockSetTooltip as setTooltip,
   mockParseLinktext as parseLinktext,
   mockParseYaml as parseYaml,

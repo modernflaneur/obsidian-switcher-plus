@@ -546,6 +546,33 @@ export class GeneralSettingsTabSection extends SettingsTabSection {
       this.createExcludedTagsDefinitions(),
       this.createRenderMarkdownGroupDefinition(),
       this.createMatchPriorityGroupDefinition(),
+      this.createPropertyIconGroupDefinition(),
     ];
+  }
+
+  /**
+   * Fork: builds the group for icons read from a frontmatter property.
+   * @returns SettingDefinitionGroup<SettingsControlKey>
+   */
+  private createPropertyIconGroupDefinition(): SettingDefinitionGroup<SettingsControlKey> {
+    const { config } = this;
+
+    return {
+      type: 'group',
+      heading: 'Icons from a property',
+      items: [
+        {
+          name: 'Show an icon from a property',
+          desc: 'When enabled, results show an icon before the title, read from a frontmatter property of the note. The value can be a Lucide icon name such as "book-open", or an emoji.',
+          control: { type: 'toggle', key: 'propertyIcon.isEnabled' },
+        },
+        {
+          name: 'Icon property',
+          desc: 'The frontmatter property that holds the icon.',
+          visible: () => config.propertyIcon.isEnabled,
+          control: { type: 'text', key: 'propertyIcon.property', placeholder: 'icon' },
+        },
+      ],
+    };
   }
 }
