@@ -64,6 +64,7 @@ function getDefaultSettingsData(): SettingsData {
     propertyIcon: { isEnabled: false, property: 'icon' },
     previewPane: { isEnabled: false },
     archive: { folders: [], propertyValue: '', includeArchived: false },
+    recentGroups: { isEnabled: false },
     shouldSearchHeadings: true,
     strictHeadingsOnly: false,
     searchAllHeadings: [1, 2, 3, 4, 5, 6],
@@ -268,6 +269,7 @@ function getTransientSettingsData(): SettingsData {
       propertyValue: `${chance.word()}: ${chance.word()}`,
       includeArchived: chance.bool(),
     },
+    recentGroups: { isEnabled: chance.bool() },
     excludeLinkSubTypes: LinkType.Block,
     includeSidePanelViewTypes: [
       chance.word(),

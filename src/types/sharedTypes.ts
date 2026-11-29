@@ -214,6 +214,15 @@ export interface ModeDispatcher {
   filterArchivedSuggestions(suggestions: AnySuggestion[]): AnySuggestion[];
 
   /**
+   * Fork: with nothing typed in Standard mode and the setting on, the most recently
+   * edited notes grouped by day; otherwise null.
+   *
+   * @param {string} query the Standard mode search text
+   * @returns {AnySuggestion[] | null}
+   */
+  getRecentGroupedSuggestions(query: string): AnySuggestion[] | null;
+
+  /**
    * Determines whether the mode requested by sessionOpts is the one currently
    * being displayed. For sourced modes, the requested command variant (active editor vs
    * selected suggestion) must also match.
@@ -371,6 +380,8 @@ export interface RelatedItemsSuggestion extends Suggestion<RelatedItemsInfo> {
 export interface FileSuggestion extends Omit<Suggestion<TFile>, 'item'> {
   downranked?: boolean;
   type: SuggestionType.File;
+  /** Fork: set on the first row of each group of the grouped recent list. */
+  groupLabel?: string;
 }
 
 export interface AliasSuggestion extends Omit<Suggestion<TFile>, 'item'> {
@@ -706,6 +717,15 @@ export type ArchiveConfig = {
   includeArchived: boolean;
 };
 
+export type RecentGroupsConfig = {
+  /**
+   * Whether, with nothing typed, Standard mode lists the most recently edited notes
+   * grouped by day (Today, Yesterday, Previous 7 days, Previous 30 days, then by month)
+   * instead of the recently opened files. Off by default.
+   */
+  isEnabled: boolean;
+};
+
 export interface SettingsData {
   version: string;
   onOpenPreferNewTab: boolean;
@@ -741,6 +761,10 @@ export interface SettingsData {
    * Fork: archived notes, hidden from results unless included.
    */
   archive: ArchiveConfig;
+  /**
+   * Fork: recent notes grouped by day when nothing is typed.
+   */
+  recentGroups: RecentGroupsConfig;
   shouldSearchHeadings: boolean;
   strictHeadingsOnly: boolean;
   searchAllHeadings: boolean | number[];

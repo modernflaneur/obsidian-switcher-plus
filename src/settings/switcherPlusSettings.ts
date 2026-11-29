@@ -19,6 +19,7 @@ import {
   PropertyIconConfig,
   PreviewPaneConfig,
   ArchiveConfig,
+  RecentGroupsConfig,
   QuickOpenConfig,
   RecentCommandDisplayOrder,
   RelationType,
@@ -83,6 +84,7 @@ export const NESTED_CONTROL_KEYS = [
   'previewPane.isEnabled',
   'archive.propertyValue',
   'archive.includeArchived',
+  'recentGroups.isEnabled',
   'insertLinkInEditor.useBasenameAsAlias',
   'insertLinkInEditor.useHeadingAsAlias',
   'renderMarkdownContentInSuggestions.isEnabled',
@@ -159,6 +161,9 @@ export class SwitcherPlusSettings {
         folders: [],
         propertyValue: '',
         includeArchived: false,
+      },
+      recentGroups: {
+        isEnabled: false,
       },
       shouldSearchHeadings: true,
       strictHeadingsOnly: false,
@@ -855,6 +860,14 @@ export class SwitcherPlusSettings {
     this.data.archive = value;
   }
 
+  get recentGroups(): RecentGroupsConfig {
+    return this.data.recentGroups;
+  }
+
+  set recentGroups(value: RecentGroupsConfig) {
+    this.data.recentGroups = value;
+  }
+
   get removeDefaultTabBinding(): boolean {
     return this.data.removeDefaultTabBinding;
   }
@@ -1099,6 +1112,7 @@ export class SwitcherPlusSettings {
         'propertyIcon',
         'previewPane',
         'archive',
+        'recentGroups',
       ];
 
       const deepMerge = (key: keyof T) => {

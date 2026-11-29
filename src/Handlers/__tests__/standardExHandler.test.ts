@@ -284,4 +284,28 @@ describe('standardExHandler', () => {
       expect(passedEvt).toBe(evt);
     });
   });
+
+  describe('renderGroupLabel', () => {
+    it('should put the group name first in the row', () => {
+      const labelEl = mock<HTMLDivElement>();
+      const parentEl = mock<HTMLElement>();
+      parentEl.createDiv.mockReturnValue(labelEl);
+
+      expect(sut.renderGroupLabel(parentEl, 'Today')).toBe(labelEl);
+      expect(parentEl.addClass).toHaveBeenCalledWith('qsp-has-group-label');
+      expect(parentEl.createDiv).toHaveBeenCalledWith({
+        cls: ['qsp-group-label'],
+        text: 'Today',
+      });
+      expect(parentEl.prepend).toHaveBeenCalledWith(labelEl);
+    });
+
+    it('should do nothing without a label or element', () => {
+      const parentEl = mock<HTMLElement>();
+
+      expect(sut.renderGroupLabel(parentEl, undefined)).toBeNull();
+      expect(sut.renderGroupLabel(null, 'Today')).toBeNull();
+      expect(parentEl.addClass).not.toHaveBeenCalled();
+    });
+  });
 });

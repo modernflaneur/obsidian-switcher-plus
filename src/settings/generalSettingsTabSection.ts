@@ -428,6 +428,11 @@ export class GeneralSettingsTabSection extends SettingsTabSection {
         control: { type: 'toggle', key: 'onOpenPreferNewTab' },
       },
       {
+        name: 'Group recent notes by day',
+        desc: 'When enabled and nothing is typed, the switcher lists the most recently edited notes, canvases and Bases, grouped Today, Yesterday, Previous 7 days, Previous 30 days, then by month, instead of the recently opened files.',
+        control: { type: 'toggle', key: 'recentGroups.isEnabled' },
+      },
+      {
         name: 'Show a preview of the highlighted note',
         desc: 'When enabled, a pane beside the results shows the highlighted note: its name, folder, when it was edited and the start of its text. Not shown on phones.',
         control: { type: 'toggle', key: 'previewPane.isEnabled' },

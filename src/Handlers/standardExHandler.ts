@@ -99,10 +99,26 @@ export class StandardExHandler extends Handler<SupportedSystemSuggestions> {
       );
 
       this.renderOptionalIndicators(parentEl, sugg);
+      this.renderGroupLabel(parentEl, sugg.groupLabel);
       handled = true;
     }
 
     return handled;
+  }
+
+  /**
+   * Fork: shows a group's name (such as "Today") above the first row of the group in
+   * the grouped recent list.
+   */
+  renderGroupLabel(parentEl: HTMLElement, label: string): HTMLElement {
+    if (!label || !parentEl) {
+      return null;
+    }
+
+    parentEl.addClass('qsp-has-group-label');
+    const labelEl = parentEl.createDiv({ cls: ['qsp-group-label'], text: label });
+    parentEl.prepend(labelEl);
+    return labelEl;
   }
 
   /**

@@ -4,6 +4,7 @@ import { SwitcherPlusSettings } from 'src/settings';
 import { getCommandDefinitions } from './commandDefinitions';
 import { HandlerRegistry } from './handlerRegistry';
 import { InputParser } from './inputParser';
+import { RecentGroups } from './recentGroups';
 import {
   Handler,
   EditorHandler,
@@ -452,6 +453,27 @@ export class ModeHandler implements ModeDispatcher {
         },
       );
     }
+  }
+
+  /**
+   * Fork: with nothing typed in Standard mode and the setting on, the most recently
+   * edited notes grouped by day. Otherwise null, so the core switcher's own list is
+   * used.
+   * @param  {string} query the Standard mode search text
+   * @returns AnySuggestion[] | null
+   */
+  getRecentGroupedSuggestions(query: string): AnySuggestion[] | null {
+    const { app, settings, inputInfo } = this;
+
+    if (
+      !settings.recentGroups?.isEnabled ||
+      inputInfo.mode !== Mode.Standard ||
+      (query ?? '').trim().length
+    ) {
+      return null;
+    }
+
+    return RecentGroups.getSuggestions(app, settings);
   }
 
   /**

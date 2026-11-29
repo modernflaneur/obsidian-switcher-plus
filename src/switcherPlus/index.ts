@@ -11,3 +11,4 @@ export * from './commandRegistrar';
 export * from './ribbonIconManager';
 export * from './inputParser';
 export * from './previewPane';
+export * from './recentGroups';

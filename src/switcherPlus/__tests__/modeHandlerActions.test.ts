@@ -7,6 +7,7 @@ import {
   HandlerRegistry,
   InputInfo,
   ModeHandler,
+  RecentGroups,
   SwitcherPlusKeymap,
 } from 'src/switcherPlus';
 import {
@@ -198,6 +199,30 @@ describe('ModeHandler action rows', () => {
       expect(
         sut.filterArchivedSuggestions([keptSugg, makeFileSuggestion(archived)]),
       ).toEqual([keptSugg]);
+    });
+  });
+
+  describe('getRecentGroupedSuggestions', () => {
+    it('should give nothing while the setting is off, in other modes, or with text', () => {
+      expect(sut.getRecentGroupedSuggestions('')).toBeNull();
+
+      settings.recentGroups.isEnabled = true;
+      expect(sut.getRecentGroupedSuggestions('dune')).toBeNull();
+
+      (sut as unknown as { _inputInfo: InputInfo })._inputInfo = inputFor(
+        '#x',
+        Mode.HeadingsList,
+      );
+      expect(sut.getRecentGroupedSuggestions('')).toBeNull();
+    });
+
+    it('should list recent notes grouped by day when nothing is typed', () => {
+      settings.recentGroups.isEnabled = true;
+      const expected = [makeFileSuggestion(makeFile('a'))];
+      const spy = jest.spyOn(RecentGroups, 'getSuggestions').mockReturnValue(expected);
+
+      expect(sut.getRecentGroupedSuggestions(null)).toBe(expected);
+      spy.mockRestore();
     });
   });
 });
